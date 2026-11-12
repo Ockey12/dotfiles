@@ -24,6 +24,7 @@ https://github.com/nicklockwood/SwiftFormat.git
 https://github.com/pointfreeco/swift-issue-reporting.git
 https://github.com/kateinoigakukun/swift-indexstore.git
 https://github.com/p-x9/xcode-indexstore-debug.git
+https://github.com/onevcat/Kingfisher.git
 https://github.com/x-motemen/ghq.git
 https://github.com/d-kuro/gwq.git
 https://github.com/junegunn/fzf-git.sh.git
