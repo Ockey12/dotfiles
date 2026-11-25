@@ -8,3 +8,6 @@ cfork() {
 
     claude --resume "$1" --fork-session "${@:2}"
 }
+
+# カレントディレクトリでClaude Desktopの新規セッションを開く
+alias cld='claude --desktop'
