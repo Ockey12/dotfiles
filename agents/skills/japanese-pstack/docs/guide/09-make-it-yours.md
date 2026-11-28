@@ -1,100 +1,100 @@
-# Make it yours
+# 自分のものにする
 
-poteto-mode is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers generating a personal mode, capturing lessons from a session, fixing the repo so agents stop repeating mistakes, authoring a focused skill, and testing a skill change before you trust it.
+`poteto-mode`は、1人の人のスタイルである。その下にあるプレイブック、振り分け、モデルの役割は、あなたのスタイルでも同じようによく働く。このページでは、個人のモードの生成、セッションからの教訓の記録、エージェントが間違いを繰り返さないようにするリポジトリの修正、目的を絞ったスキルの作成、スキルの変更を信頼する前のテストを扱う。
 
-Start smaller than you think. You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
+思っているより小さく始める。初日から多くのスキルは要らないし、このプラグイン全体さえ要らない。素直にプロンプトを書き、エージェントがどこで失敗するかを見て、同じ失敗が2回現れたらスキルかチェックを足す。
 
-## Generate your own mode with `/automate-me`
+## `/automate-me`で自分のモードを生成する
 
 ```text
 /automate-me
 ```
 
-You don't describe your style, because [`/automate-me`](../../skills/automate-me/SKILL.md) reads it out of your history. It mines your recent transcripts in the active workspace for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `.cursor/skills/<your-name>-mode/SKILL.md` through Cursor's built-in `create-skill` flow, runs the draft through [`/unslop`](../../skills/unslop/SKILL.md), and opens a PR from a worktree so you review it like any other change.
+スタイルを説明する必要はない。[`/automate-me`](../../skills/automate-me/SKILL.md)が、あなたの履歴からスタイルを読み取るからである。アクティブなワークスペースの最近のトランスクリプトから、返信、委任、検証、コード、文章、進め方について繰り返し現れる好みを掘り出し、どのパターンが本当にあなたらしいかを尋ねる。Cursorに組み込みの`create-skill`の流れで`.cursor/skills/<your-name>-mode/SKILL.md`の下書きを作り、下書きに[`/unslop`](../../skills/unslop/SKILL.md)をかけ、worktreeからPRを開く。そのため、ほかの変更と同じようにレビューできる。
 
-Run it again whenever your habits drift:
-
-```text
-/automate-me update my mode skill with everything since its last edit
-```
-
-Update mode mines only the history since the skill last changed. It keeps rules you haven't contradicted, revises the ones with new evidence, and adds sections only for new patterns.
-
-## Capture a session's lessons with `/reflect`
-
-Right after a task that taught you something, run:
+習慣が変わってきたら、いつでも実行し直す。
 
 ```text
-/reflect that took way too long. capture what we learned so the next run doesn't repeat it.
+/automate-me 前回の編集以降のすべてを使って、私のモードのスキルを更新して
 ```
 
-[`/reflect`](../../skills/reflect/SKILL.md) reads the transcript, keeps only lessons that would change a future agent's work, and sorts the proposals into `Accepted`, `Rejected`, and `Backlog`. It waits for your approval before any skill changes. Approve a proposal only if it would change a future decision. One weird session is an anecdote, not a rule.
+更新モードでは、スキルが最後に変わって以降の履歴だけを掘り出す。あなたが反対していないルールは残し、新しい証拠のあるルールは改め、新しいパターンのためだけに節を足す。
 
-## Fix the environment with `/correct`
+## `/reflect`でセッションの教訓を記録する
 
-When you correct agents for the same mistake again and again, the fix belongs in the repo, not in your next prompt. Rank the options by how well they hold:
-
-1. Make the mistake impossible with architecture or a better data structure.
-2. Block it with types, or with a lint or CI check whose error names the fix.
-3. Catch it with a test.
-4. Write it down as a doc or agent rule. Nothing fails when an agent skips a rule, so this comes last.
-
-Human review isn't on the list. A reviewer who must catch the same mistake on every PR is the problem this fixes. [`/correct`](../../skills/correct/SKILL.md) does the work:
+何かを学んだタスクの直後に、次を実行する。
 
 ```text
-/correct agents keep calling the database client directly instead of going through the repository layer
+/reflect 時間がかかりすぎた。次の実行で繰り返さないよう、学んだことを記録して。
 ```
 
-It reads recent commits, reverts, review comments, and comments that explain workarounds, then groups the mistakes into classes. A class counts once it has happened twice. It fixes the most frequent classes one commit each, at the highest level that works, and proves each new check fails on a real past mistake. It also keeps a table in the agent instruction file that pairs each rule with what enforces it, so a rule that nothing enforces shows up as a repeat. The reply lists each class with its evidence, the level chosen, and why a higher level didn't work.
+[`/reflect`](../../skills/reflect/SKILL.md)は、トランスクリプトを読み、将来のエージェントの作業を変える教訓だけを残し、提案を`Accepted`、`Rejected`、`Backlog`に分ける。どのスキルを変える前にも、あなたの承認を待つ。提案を承認するのは、それが将来の判断を変える場合だけにする。1回の妙なセッションは逸話であり、ルールではない。
 
-Run it with no argument and it finds the classes from history on its own. `/reflect` and `/correct` split the work. `/reflect` improves skills from one session. `/correct` changes the repo so a mistake class can't come back. Pair it with `/architect` when the fix is a new boundary. [Run many projects in parallel](./07-overnight.md#run-many-projects-in-parallel) has a prompt that does both across a whole repo.
+## `/correct`で環境を直す
 
-## Author a focused skill
+同じ間違いでエージェントを何度も正しているなら、直す場所は次のプロンプトではなく、リポジトリである。選択肢を、どれだけ持ちこたえるかで順位付けする。
 
-When you already know the workflow you want to capture:
+1. アーキテクチャか、より良いデータ構造で、間違いを起こせなくする
+2. 型か、修正方法をエラーに示すlintかCIのチェックで、間違いを防ぐ
+3. テストで間違いを捉える
+4. ドキュメントかエージェントのルールとして書き留める。エージェントがルールを飛ばしても何も失敗しないので、これは最後になる。
+
+人間のレビューは一覧にない。すべてのPRで同じ間違いを捉えなければならないレビュアーこそ、これが直す問題である。[`/correct`](../../skills/correct/SKILL.md)が、その作業を行う。
 
 ```text
-/poteto-mode write a skill for verifying database migrations in this repo
+/correct エージェントが、リポジトリ層を通さずに、データベースのクライアントを直接呼び続けている
 ```
 
-Writing a skill matches the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md), which routes through Cursor's built-in `create-skill`, validates the frontmatter and links, and ships the result through the Opening a PR playbook. Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
+このスキルは、最近のコミット、revert、レビューコメント、回避策を説明するコメントを読み、間違いを種類ごとにまとめる。種類として数えるのは、2回起きてからである。最も頻繁な種類から、1種類ごとに1コミットで、うまくいく最も高いレベルで直し、新しい各チェックが過去の本物の間違いで失敗することを証明する。エージェントへの指示のファイルには、各ルールと、それを強制するものを組にした表も置く。そのため、何も強制していないルールは、繰り返しの間違いとして浮かび上がる。返信には、間違いの種類ごとに、証拠、選んだレベル、それより高いレベルがうまくいかなかった理由を並べる。
 
-Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) and [`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) and [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
+引数なしで実行すると、履歴から自分で種類を見つける。`/reflect`と`/correct`は、作業を分け合う。`/reflect`は、1つのセッションからスキルを改善する。`/correct`は、間違いの種類が戻ってこないようにリポジトリを変える。修正が新しい境界であるときは、`/architect`と組み合わせる。[多くのProjectを並行して走らせる](./07-overnight.md#多くのprojectを並行して走らせる)には、リポジトリ全体でその両方を行うプロンプトがある。
 
-## Write docs to a standard with `/technical-writing`
+## 目的を絞ったスキルを書く
 
-Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions, and commit messages:
+記録したいワークフローがすでに分かっているときは、次のようにする。
 
 ```text
-/technical-writing review the readme changes
+/poteto-mode このリポジトリのデータベースの移行を検証するスキルを書いて
 ```
 
-[`/technical-writing`](../../skills/technical-writing/SKILL.md) applies a layered standard. Its goal is prose that a tired engineer understands on the first read. It picks the document's mode first (tutorial, how-to, reference, or explanation), then works sentence by sentence: who does what, one thought per sentence, nothing readable two ways. Use it to review what you or an agent just wrote, or name it up front when you ask for a doc.
+スキルを書く作業は、[`Authoring or modifying a skill`プレイブック](../../skills/poteto-mode/playbooks/authoring-a-skill.md)に当たる。このプレイブックは、Cursorに組み込みの`create-skill`を通し、フロントマターとリンクを検査し、結果を`Opening a PR`プレイブックで届ける。エージェント向けの文章には、人間向けの文章より高い基準がある。役に立たない文が、将来のどこかのエージェントが従う指示になるからである。`SKILL.md`を自己流で書くのではなく、プレイブックにその基準を守らせる。
 
-## Test a skill change blind
+2つの特別なケースには、専用の生成スキルがある。アプリを操作して振る舞いを証明しなければならないスキルは検証スキルなので、代わりに[`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md)と[`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md)を使う。モデル検査器、証明、またはほかの検証器でコードの性質を確かめるスキルは形式検証スキルなので、[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md)と[`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md)を使う。[検証してリリースする](./06-verify-and-ship.md#形式検証スキルで性質を証明する)で、両方の種類を扱う。
 
-A skill edit affects every future session, so test it like the experiment it is. The same goes for adopting someone else's skill. Check that it makes the agent better on your work before you keep it.
+## `/technical-writing`で基準に沿ったドキュメントを書く
+
+あなたが届ける文章は、スキルだけではない。ドキュメント、RFC、README、PRの説明、コミットメッセージには、次のようにする。
 
 ```text
-/poteto-mode run the eval playbook on this skill change. same task for both variants, candidates stay blind.
+/technical-writing READMEの変更をレビューして
 ```
 
-When a skill keeps missing and you know what it should do, change and test it in one task:
+[`/technical-writing`](../../skills/technical-writing/SKILL.md)は、層になった基準を適用する。その目標は、疲れたエンジニアが最初に読んだだけで理解できる文章である。まず文書のモード(チュートリアル、ハウツー、リファレンス、解説)を選び、次に1文ずつ作業する。誰が何をするかを明らかにし、1文に1つの考えだけを書き、2通りに読める箇所を残さない。あなたやエージェントが書いたばかりのものをレビューするのに使うか、ドキュメントを頼むときに最初から名前を挙げる。
+
+## スキルの変更を盲検でテストする
+
+スキルの編集は将来のすべてのセッションに影響するので、実際そうであるとおり、実験としてテストする。ほかの人のスキルを取り入れるときも同じである。残す前に、それがあなたの作業でエージェントを良くするかを確かめる。
 
 ```text
-/poteto-mode update the review skill so it flags missing migrations, and eval the change.
+/poteto-mode このスキルの変更でevalプレイブックを実行して。両方の版に同じタスクを与え、候補は盲検のままにして。
 ```
 
-Asking for the eval up front keeps the edit honest. A fix written from one bad session tends to overfit that session, and over many edits the skill drifts. The eval catches the drift before it ships.
+スキルが外し続けていて、何をすべきかが分かっているときは、1つのタスクで変更とテストを行う。
 
-The [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) is built around one failure mode, the observer effect. An agent that knows it's being evaluated behaves differently. So candidate agents get an organic-looking task in sanitized directories, never the words "eval" or "candidate", and never each other's existence. One judge scores all outputs under neutral labels, and chain-following gets graded from which files each candidate actually read, not from what it claims.
+```text
+/poteto-mode レビューのスキルが移行の漏れを指摘するように更新して、その変更をevalして。
+```
 
-Read every output yourself before accepting the verdict. If you disagree with the judge, suspect the rubric before you suspect your judgment.
+evalを最初から求めると、編集をごまかしのないものに保てる。1回の悪いセッションから書いた修正は、そのセッションに過剰に適合しやすく、多くの編集を重ねるうちにスキルはずれていく。evalは、リリースする前にそのずれを捉える。
 
-## Build a bot UI with `/make-bot-ui`
+[`Eval`プレイブック](../../skills/poteto-mode/playbooks/eval.md)は、1つの失敗のしかた、つまり観察者効果を軸にしている。評価されていると知っているエージェントは、違う振る舞いをする。そのため、候補のエージェントには、痕跡を消したディレクトリで、自然に見えるタスクを与える。`eval`や`candidate`という言葉は決して見せず、互いの存在も決して知らせない。1人の判定役が、中立のラベルの下ですべての出力を採点する。参照の連鎖をたどったかどうかは、候補の主張ではなく、各候補が実際に読んだファイルから採点する。
 
-One situational skill is for Grok Bot users. [`/make-bot-ui`](../../skills/make-bot-ui/SKILL.md) builds a small page whose buttons wake a bot over a webhook routine. For example, you could swipe through a review queue and have each swipe ask the bot to act on that item. A server on your machine holds the webhook's sender key, so the key never reaches the browser or the chat. The skill also covers exposing the page on Tailscale.
+判定を受け入れる前に、すべての出力を自分で読む。判定役と意見が合わないなら、自分の判断を疑う前に評価基準を疑う。
 
-**Pitfall:** don't edit a skill mid-task because it's misbehaving. Fix it in its own PR and keep the task moving. A skill edit that ships tangled into feature work is invisible to review and impossible to evaluate.
+## `/make-bot-ui`でbotのUIを作る
 
-Next: [Recipes and pitfalls](./10-recipes-and-pitfalls.md).
+状況に応じて使うスキルの1つが、Grok Botの利用者向けである。[`/make-bot-ui`](../../skills/make-bot-ui/SKILL.md)は、ボタンを押すとwebhookのルーティンを通してbotを起こす、小さなページを作る。たとえば、レビューのキューをスワイプしていき、スワイプのたびに、その項目について動くようbotに頼める。自分のマシンのサーバーがwebhookの送信者キーを持つので、キーがブラウザやチャットに届くことはない。このスキルは、ページをTailscaleで公開する方法も扱う。
+
+落とし穴: 振る舞いがおかしいからといって、タスクの途中でスキルを編集しない。スキルは専用のPRで直し、タスクは進め続ける。機能の作業に絡めてリリースしたスキルの編集は、レビューから見えず、評価もできない。
+
+次: [レシピと落とし穴](./10-recipes-and-pitfalls.md)。

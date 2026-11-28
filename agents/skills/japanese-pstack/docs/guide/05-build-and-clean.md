@@ -1,83 +1,83 @@
-# Build the change and clean the diff
+# 変更を作り、diffをきれいにする
 
-The build playbooks share one discipline. Say what you observed, and let the playbook demand the evidence. This page shows what to put in the prompt for each common build task, then the cleanup habit that keeps diffs reviewable.
+実装のプレイブックには、共通の規律が1つある。観察したことを言い、証拠はプレイブックに求めさせる。このページでは、よくある実装のタスクごとにプロンプトに入れるものを示し、それから、diffをレビューしやすく保つ片付けの習慣を示す。
 
-## Prompt each build playbook with what you know
+## 実装の各プレイブックに、知っていることを伝える
 
-A bug prompt states the symptom and asks for a reproduction first:
-
-```text
-/poteto-mode this command emits two records after a retry. repro first, then fix and verify.
-```
-
-A feature prompt states the behavior and what must not change:
+バグのプロンプトは、症状を述べ、まず再現を求める。
 
 ```text
-/poteto-mode add a --json flag. text output stays byte-identical. verify both forms.
+/poteto-mode このコマンドは、再試行の後に2件のレコードを出力する。まず再現して、それから修正して検証して。
 ```
 
-A refactoring prompt pins behavior before structure moves:
+機能のプロンプトは、振る舞いと、変えてはいけないものを述べる。
 
 ```text
-/poteto-mode move parsing into one module, zero behavior change. record the current output first and prove it's unchanged after.
+/poteto-mode --jsonフラグを追加して。テキストの出力はバイト単位で同じに保つこと。両方の形式を検証して。
 ```
 
-A perf prompt states the measurement, not an impression:
+リファクタリングのプロンプトは、構造を動かす前に振る舞いを固定する。
 
 ```text
-/poteto-mode startup takes 1.8s on this fixture. trace it, fix the measured cause, show me before and after.
+/poteto-mode パースを1つのモジュールにまとめて。振る舞いは一切変えない。先に今の出力を記録し、変更の後も変わっていないことを証明して。
 ```
 
-Each of these routes to its playbook ([Bug fix](../../skills/poteto-mode/playbooks/bug-fix.md), [Feature](../../skills/poteto-mode/playbooks/feature.md), [Refactoring](../../skills/poteto-mode/playbooks/refactoring.md), [Perf issue](../../skills/poteto-mode/playbooks/perf-issue.md)), and the playbook supplies the steps you didn't type: reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing.
-
-For sustained improvement of one number, there's the [Hillclimb playbook](../../skills/poteto-mode/playbooks/hillclimb.md). Give it the metric, a target, and a floor on attempts, and it loops one hypothesis at a time with a frozen measurement harness. It keeps wins and reverts everything else.
-
-Both perf playbooks run [`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) on their numbers. Perf issue vets its baseline and every number after it, and Hillclimb vets its harness before freezing it. [Verify and ship](./06-verify-and-ship.md#vet-a-measured-number-with-benchmark-checklist) shows when to type it yourself.
-
-Sometimes you want the cause before any fix. For a live symptom, such as a leak, an idle CPU spin, or a visual glitch, the [Runtime forensics playbook](../../skills/poteto-mode/playbooks/runtime-forensics.md) instruments the running process. For a profile you already captured, the [Trace forensics playbook](../../skills/poteto-mode/playbooks/trace-forensics.md) reads the artifact and maps the hot frame to source. Both return a diagnosis, not a fix:
+性能のプロンプトは、印象ではなく測定を述べる。
 
 ```text
-/poteto-mode here's a cpuprofile from the slow startup. tell me where the time goes and which source lines own it. no fix yet.
+/poteto-mode このフィクスチャで起動に1.8秒かかる。トレースを取り、測った原因を直して、前後を見せて。
 ```
 
-## Write the failing test first with `/tdd`
+どのプロンプトも、それぞれのプレイブック([`Bug fix`](../../skills/poteto-mode/playbooks/bug-fix.md)、[`Feature`](../../skills/poteto-mode/playbooks/feature.md)、[`Refactoring`](../../skills/poteto-mode/playbooks/refactoring.md)、[`Perf issue`](../../skills/poteto-mode/playbooks/perf-issue.md))に進み、入力しなかった手順はプレイブックが補う。修正の前に再現する、実装の前にデータの形に名前を付ける、構造を変える前に振る舞いを固定する、最適化の前にプロファイルを取る、という手順である。
 
-When a bug has a cheap local test path, the whole prompt can be two words:
+1つの数値を継続して改善するには、[`Hillclimb`プレイブック](../../skills/poteto-mode/playbooks/hillclimb.md)がある。指標、目標、試行回数の下限を渡すと、固定した測定のハーネスで、仮説を1つずつ試すループを回す。改善は残し、それ以外はすべて元に戻す。
+
+2つの性能のプレイブックは、どちらも自分の数値に[`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md)を実行する。`Perf issue`はベースラインとその後のすべての数値を吟味し、`Hillclimb`はハーネスを固定する前にハーネスを吟味する。自分で入力すべき場面は、[検証してリリースする](./06-verify-and-ship.md#測った数値をbenchmark-checklistで吟味する)で示す。
+
+修正の前に原因を知りたいこともある。リーク、アイドル時のCPUの空回り、表示の乱れのような、今起きている症状には、[`Runtime forensics`プレイブック](../../skills/poteto-mode/playbooks/runtime-forensics.md)が実行中のプロセスに計測を仕込む。すでに取得したプロファイルには、[`Trace forensics`プレイブック](../../skills/poteto-mode/playbooks/trace-forensics.md)がその成果物を読み、ホットなフレームをソースに対応づける。どちらも、修正ではなく診断を返す。
 
 ```text
-/tdd implement
+/poteto-mode 遅い起動のときのcpuprofileがこれ。時間がどこに使われていて、どのソースの行がそれを担っているか教えて。修正はまだしないで。
 ```
 
-In context, that's enough. [`/tdd`](../../skills/tdd/SKILL.md) writes the smallest test that fails for the intended reason, then the fix, then reruns the test. If a test would need broad harness setup or brittle mocks, the skill says so and uses the closest executable check instead. Don't force a test where a real command is stronger evidence.
+## `/tdd`で失敗するテストを先に書く
 
-## Load the TypeScript rules by name
-
-[`typescript-best-practices`](../../skills/typescript-best-practices/SKILL.md) turns the type-system principles into concrete rules: discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types. It doesn't load on its own, so type `/typescript-best-practices` when a task touches `.ts` or `.tsx` files.
-
-## Clean before you commit
-
-The [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) runs `/deslop` on the diff before each commit, and poteto-mode applies [`/unslop`](../../skills/unslop/SKILL.md) to the PR description and commit bodies. `/deslop` ships in the `cursor-team-kit` plugin, not in pstack. If you don't have it, ask for the same outcome in plain words: remove narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
-
-For prose, `/unslop` takes a target and any extra rules you have:
+バグに手軽なローカルのテストの道筋があるときは、プロンプト全体が2語で済む。
 
 ```text
-/unslop the readme changes, no emdashes
+/tdd 実装して
 ```
 
-You'll develop your own shorthand. The skill reads intent fine from terse prompts like `unslop that, tighten it`.
+文脈があれば、それで足りる。[`/tdd`](../../skills/tdd/SKILL.md)は、意図した理由で失敗する最小のテストを書き、次に修正を書き、テストを再実行する。テストに大がかりなハーネスの準備や壊れやすいモックが必要になるなら、スキルはそう言い、代わりに最も近い実行可能なチェックを使う。本物のコマンドのほうが強い証拠になる場面で、テストを無理に書かない。
 
-## Strip the comments with `/no-comments`
+## TypeScriptのルールを名前で読み込む
 
-Comments need their own pass, and not from the agent that wrote them. An author defends its comments the way you'd defend yours. So before review, hand them to fresh eyes:
+[`typescript-best-practices`](../../skills/typescript-best-practices/SKILL.md)は、型システムの原則を具体的なルールにする。判別可能なunion、境界での`unknown`、すべてを網羅するバリアント、スキーマから導いた型が当たる。エージェントはこのスキルを自動では読み込まないので、タスクが`.ts`か`.tsx`のファイルに触れるときは、`/typescript-best-practices`と入力する。
+
+## コミットの前にきれいにする
+
+[`Opening a PR`プレイブック](../../skills/poteto-mode/playbooks/opening-a-pr.md)は、各コミットの前にdiffに`/deslop`を実行し、`poteto-mode`はPRの説明とコミットの本文に[`/unslop`](../../skills/unslop/SKILL.md)を適用する。`/deslop`は、pstackではなく`cursor-team-kit`プラグインに含まれる。持っていなければ、同じ結果を平易な言葉で頼む。処理を語るだけのコメント、根拠のないガード、もう使わない互換の経路、無関係な編集を取り除くよう頼めばよい。
+
+文章には、`/unslop`に対象と、追加したい規則を渡す。
 
 ```text
-/no-comments the diff
+/unslop READMEの変更を、emダッシュなしで
 ```
 
-[`/no-comments`](../../skills/no-comments/SKILL.md) spawns [Comment Sicko](../../agents/comment-sicko.md), a read-only reviewer with a short keep list: license headers, doc comments on a public API, links that explain what code can't, behavior forced by an external dependency you can't reshape. Everything else goes. A surprise in your own code gets no such pass. The comment comes back as a refactor flag, and `/no-comments` fixes the flags it accepts at the root cause. When a comment claims a constraint, "do not remove", the skill offers to encode the claim as a type, test, or lint. Either way, the comment comes out.
+自分なりの略し方ができてくる。このスキルは、`それをunslopして、引き締めて`のような短いプロンプトからでも、意図をきちんと読み取る。
 
-The division of labor is worth keeping straight. `/deslop` cleans slop out of the code, `/unslop` cleans it out of prose, and `/no-comments` hands the comments to a reviewer who didn't write them.
+## `/no-comments`でコメントを取り除く
 
-**Pitfall:** cleanup is not optional polish. A diff with narrating comments and defensive dead weight reads as unfinished to reviewers, and the extra code is where the next bug hides. If the diff feels padded, say `deslop it` before you commit, not after review calls it out.
+コメントには専用の確認が要り、それはコメントを書いたエージェントにはやらせない。書いた者は、あなたが自分のコメントを守るのと同じように、自分のコメントを守る。そこで、レビューの前に、まっさらな目に渡す。
 
-Next: [Verify and ship](./06-verify-and-ship.md).
+```text
+/no-comments このdiff
+```
+
+[`/no-comments`](../../skills/no-comments/SKILL.md)は[`Comment Sicko`](../../agents/comment-sicko.md)を起動する。これは、残すものの短いリストを持つ、読むだけのレビュアーである。そのリストは、ライセンスのヘッダー、公開APIのドキュメントコメント、コードでは説明できないことを説明するリンク、形を変えられない外部の依存関係が強いる振る舞いである。それ以外はすべて消す。自分のコードの中の意外な点には、そうした例外を認めない。そのコメントは、リファクタリングを求める指摘として戻ってくる。`/no-comments`は、受け入れた指摘を根本原因で直す。コメントが`do not remove`のような制約を主張するときは、スキルはその主張を型、テスト、lintとして組み込むことを提案する。どちらにしても、コメントは取り除く。
+
+役割の分担は、はっきりさせておく価値がある。`/deslop`はコードからスロップを取り除き、`/unslop`は文章からスロップを取り除き、`/no-comments`は、コメントを書いていないレビュアーにコメントを渡す。
+
+落とし穴: 片付けは、やってもやらなくてもよい仕上げではない。処理を語るコメントと防御のための無駄を抱えたdiffは、レビュアーには未完成に見え、余分なコードは次のバグが隠れる場所になる。diffが水増しだと感じたら、レビュアーが指摘した後ではなく、コミットの前に`deslopして`と言う。
+
+次: [検証してリリースする](./06-verify-and-ship.md)。
