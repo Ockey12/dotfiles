@@ -1,52 +1,52 @@
 ---
 name: figure-it-out
-description: "Design an auditable playbook when no narrower one fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to the task, runs a hypothesis loop, and logs decisions. Use for /figure-it-out or 'figure it out'."
+description: "より狭いプレイブックが合わないときに、監査できるプレイブックを設計する。大きな移行、野心的な複数の部分からなる変更、人間が離れたあとでレビューする作業が当たる。厳密さをタスクに合わせ、仮説のループを回し、判断を記録する。/figure-it-out、または「自分で考えて」で使う。"
 disable-model-invocation: true
 ---
 
 # Figure it out
 
-When the task matches no playbook, design one. The deliverable before any code is the workflow itself: a sequence of phases that scales rigor to the task, runs the scientific method, and leaves a decision trail a human can audit after stepping away.
+タスクに合うプレイブックがなければ、設計する。コードより前に出す成果物は、ワークフローそのものである。それは、厳密さをタスクに合わせ、科学的な方法を実行し、人間が離れたあとで監査できる判断の記録を残す、フェーズの並びである。
 
-## Start
+## 始める
 
-Open a todolist whose first item is to read the Principles section of the **poteto-mode** skill. Then add the phases below as todos.
+`poteto-mode`スキルの「原則」の節を読むことを最初の項目にして、todoリストを開く。続けて、下のフェーズをtodoとして足す。
 
-## Phase A: Frame
+## Phase A: 枠組みを決める
 
-Ground first, then commit. Don't start the run until you can state:
+まず下調べをして、それから決める。次のことを述べられるまで、実行を始めない。
 
-- The definition of done as a falsifiable predicate (the **prove-it-works** principle skill).
-- Scope, quantified: rough units and effort, plus the blockers grounding surfaced.
-- The rigor level, biased high. One-way doors and high blast radius get more. Reversible low-stakes steps get less. Rigor is gates and artifacts, not "try harder".
+- 反証できる述語としての、完了の定義(`prove-it-works`原則のスキル)
+- 数で表した範囲: おおよその単位の数と手間、それに下調べで見つかった障害
+- 高めに寄せた、厳密さのレベル。後戻りできない決定と影響範囲が大きいものは、厳密さを上げる。元に戻せる重要度の低い手順は、厳密さを下げる。厳密さとはゲートと成果物のことであり、「もっと頑張る」ことではない。
 
-Present the framing and tradeoffs before committing to a long run. Reversible work proceeds (the **never-block-on-the-human** principle skill), but a multi-hour run earns one checkpoint.
+長い実行に踏み切る前に、枠組みとトレードオフを示す。元に戻せる作業は進める(`never-block-on-the-human`原則のスキル)。ただし、何時間もかかる実行では、チェックポイントを1回設ける価値がある。
 
-## Phase B: Design the workflow
+## Phase B: ワークフローを設計する
 
-Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the **foundational-thinking** principle skill).
+それ以上分けられず、単独でマージできる単位に分解する。最もリスクの高い未知のものから順に並べる。足場と検証は、機能より先に来る(`foundational-thinking`原則のスキル)。
 
-- Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
-- For one-way-door design decisions, run the **architect** skill (it runs **arena**). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the **laziness-protocol** principle skill).
-- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **separate-before-serializing-shared-state** principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-- Write the designed phase list down. That list is what the human reviews.
+- 作業の前に、変更前の状態から取ったベースラインを含めて、検証のハーネスを作る。そうすれば、チェックを「古い値と新しい値」の比較として読める。
+- 後戻りできない設計の決定では、`architect`スキルを実行する(それが`arena`を実行する)。形がすでに具体的な機械的な作業では省く。決まった設計に2回目のarenaをかけるのは、やりすぎである(`laziness-protocol`原則のスキル)。
+- 何をファンアウトするかを決める。並列化は継ぎ目に沿ってだけ行い、各ワーカーには専用のworktreeかブランチを与える(`separate-before-serializing-shared-state`原則のスキル)。ファンアウトしすぎない。各サブエージェントの推論レベルは、`poteto-mode`スキルの「サブエージェント」の節に従って、仕事に合わせて選ぶ。
+- 設計したフェーズの一覧を書き出す。人間がレビューするのは、その一覧である。
 
-Then execute the design. Add its steps to the todolist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
+それから設計を実行する。その手順を、具体的な項目として、todoリストのPhase CとPhase Dの項目の間に足す。各手順はPhase Cのループの規律のもとで実行する。記録全体を最後にまとめて書くのではなく、各手順を終えるたびに1行ずつ、Phase Dのログを織り込む。
 
-## Phase C: Run the loop
+## Phase C: ループを回す
 
-Each unit is an experiment. State the hypothesis, make the smallest change, measure against the predicate on the real artifact, keep it if it advanced, revert it if it didn't. Apply the **sequence-verifiable-units** principle skill, verifying each unit before starting the next instead of batching checks at the end.
+各単位は実験である。仮説を述べ、最小の変更を加え、本物の成果物で述語に照らして測り、前進したなら残し、前進しなかったなら戻す。`sequence-verifiable-units`原則のスキルを適用し、チェックを最後にまとめるのではなく、次の単位を始める前に各単位を検証する。
 
-- Verify by inspecting the artifact, never a self-report. When something passes too easily, suspect the observation method before the system.
-- Pair delegated work with a judge. If a worker games the gate, reset and harden the contract. If the gate itself is wrong, fix the gate in its own change rather than routing around it.
-- A verdict is VERIFIED, NOT VERIFIED, or INCONCLUSIVE. Inconclusive is not a pass. Don't hide a negative.
+- 自己申告ではなく、成果物を調べて検証する。何かがあまりに簡単に通ったら、システムより先に観察の方法を疑う。
+- 任せた作業には判定役を組み合わせる。ワーカーがゲートをごまかしたら、やり直して契約を固くする。ゲート自体が誤っているなら、迂回するのではなく、専用の変更でゲートを直す。
+- 結論は`VERIFIED`、`NOT VERIFIED`、`INCONCLUSIVE`のどれかである。`INCONCLUSIVE`は合格ではない。否定的な結果を隠さない。
 
-## Phase D: Keep the audit trail
+## Phase D: 監査の記録を残す
 
-Log the run via the **show-me-your-work** skill. figure-it-out's work is usually ambitious enough to commit the trail so the reviewer can read it in the PR. The trail plus the diff is what lets the human come back and trust the work.
+`show-me-your-work`スキルで実行を記録する。`figure-it-out`の作業はたいてい大がかりなので、記録をコミットし、レビュアーがPRで読めるようにする価値がある。記録とdiffがそろって初めて、人間は戻ってきたときに作業を信頼できる。
 
-## Phase E: Verify and hand back
+## Phase E: 検証して引き渡す
 
-Check the whole against the Phase A predicate on the real product, not just the harness. Encode any recurring correction as a gate, a lint rule, a check, or a script (the **encode-lessons-in-structure** principle skill).
+ハーネスだけでなく本物のプロダクトで、全体をPhase Aの述語に照らして確かめる。繰り返し出てくる訂正は、ゲート、lintのルール、チェック、スクリプトとして組み込む(`encode-lessons-in-structure`原則のスキル)。
 
-**Reply:** the playbook you designed, the rigor level and why, the decision-trail path, what's verified against the predicate, and what's still open.
+返信: 設計したプレイブック、厳密さのレベルとその理由、判断の記録のパス、述語に照らして検証したこと、まだ残っていること。

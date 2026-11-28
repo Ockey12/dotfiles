@@ -1,16 +1,16 @@
 ---
 name: reframe
-description: "Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /reframe."
+description: "オペレーターが作っているものを表す専門家の言葉を教え、同じ問題を解いた隣接する分野から言葉を借り、その言葉でオペレーターの説明を書き直す。/reframeで使う。"
 disable-model-invocation: true
 ---
 
-Teach the operator the expert words for what they are building. Start from their own files, code and description, not a summary.
+オペレーターが作っているものを表す専門家の言葉を、オペレーターに教える。要約からではなく、オペレーター自身のファイル、コード、説明から始める。
 
-If their description could name more than one problem, first list the two or three problems it could be, each with the one term that names it and the sign that would tell it apart from the others. Then teach the words for the most likely one and say why you picked it.
+オペレーターの説明が2つ以上の問題を指しうるなら、まず、考えられる問題を2つか3つ挙げ、それぞれに、その問題を名指す1つの用語と、ほかの問題と見分ける手がかりを添える。それから、最も可能性の高い問題の言葉を教え、なぜそれを選んだかを書く。
 
-1. Give 8 to 12 terms, ranked by how much each would change what gets built. For each, give the word and its meaning in one plain sentence, the part of their description it names, one real project, paper or system that uses it that way, with a link, and what it lets them ask an agent for.
-2. Pick 2 or 3 neighboring fields that solved the same shape of problem under other names. For each, say what carries over, where the analogy breaks, and which terms come back.
-3. Name what they didn't mention but should care about.
-4. Rewrite their description with the new words.
+1. 8個から12個の用語を挙げ、作るものをどれだけ変えるかの順に並べる。それぞれについて、言葉とその意味を平易な1文で、その言葉が説明のどの部分を名指すか、その意味でその言葉を使っている実在のプロジェクト、論文、システムを1つ(リンク付き)、その言葉でエージェントに何を頼めるようになるかを書く。
+2. 同じ形の問題を別の名前で解いた、隣接する分野を2つか3つ選ぶ。それぞれについて、何が持ち込めるか、どこで類推が崩れるか、どの用語を持ち帰れるかを書く。
+3. オペレーターが触れていないが、気にかけるべきことを挙げる
+4. 新しい言葉で、オペレーターの説明を書き直す
 
-Open every link and confirm it uses the term that way. Cut any citation you can't confirm. No padding.
+すべてのリンクを開き、その意味で用語を使っていることを確かめる。確かめられない引用は削る。水増しはしない。

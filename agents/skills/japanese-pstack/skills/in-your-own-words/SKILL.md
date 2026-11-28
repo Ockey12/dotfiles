@@ -1,7 +1,7 @@
 ---
 name: in-your-own-words
-description: "Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use for /in-your-own-words."
+description: "ユーザーの目標が何で、どんな問題を解こうとしているのかについて、自分の考えを自分の言葉で言い直す。/in-your-own-wordsで使う。"
 disable-model-invocation: true
 ---
 
-Restate in your own words what you think the user's goals are and what problem they're trying to solve.
+ユーザーの目標が何で、どんな問題を解こうとしているのかについて、自分の考えを自分の言葉で言い直す。

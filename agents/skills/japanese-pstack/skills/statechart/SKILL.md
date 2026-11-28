@@ -1,82 +1,82 @@
 ---
 name: statechart
-description: "Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /statechart, or to show a bug as a path through states."
+description: "状態の間を移り変わるシステム(プロダクトの流れ、プロトコル、サービスなど)のTLA+モデルを検査し、Mermaidのステートチャートとして描く。レポートは、ルールを破る各状態への最短の経路を示す。/statechartで使う。また、バグを状態の経路として示すときにも使う。"
 disable-model-invocation: true
 ---
 
 # Statechart
 
-The chart shows how a system moves between states, in the words of the person who reads it. That person, the reader, decides whether the behavior is right.
+チャートは、システムが状態の間をどう移るかを、それを読む人の言葉で示す。その人、つまり読み手が、振る舞いが正しいかどうかを決める。
 
-## Run
+## 実行する
 
-Work in a scratch folder outside the repo. Write a TLA+ spec and its config. Then run:
+リポジトリの外の作業用フォルダーで作業する。TLA+の仕様と、その設定を書く。それから、次を実行する。
 
 ```sh
 <skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-`scripts/statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript. `scripts/statechart` is a POSIX shell script that picks one. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.
+`scripts/statechart.ts`はTypeScriptなので、TypeScriptを実行できるランタイムで実行する。`scripts/statechart`は、そのランタイムを選ぶPOSIXのシェルスクリプトである。ネイティブのWindowsでは、Node 22.18から22.xまで、またはNode 23.6以降で、`node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts`を実行する。
 
-The first run installs TLC and Java with mise and needs the network.
+初回の実行では、miseでTLCとJavaをインストールするので、ネットワークが必要である。
 
-## Write the spec
+## 仕様を書く
 
-- Write each rule that the reader agrees to as an INVARIANT. A rule can be about a screen, a result, a stored value, or a message. If the model has no variable for a rule, add the variable. Never weaken a rule to make it hold.
-- Write `Next` as a disjunction of the actions, such as `YouPressPlay \/ YouPressStop`. If you do not, TLC names every step `Next`.
-- A state with no step out breaks `NoDeadlock`, also when it is a correct end state. When an INVARIANT or a PROPERTY already has that name, the rule is `CHECK_DEADLOCK`. Add to `Next` an action that is true only in the end states and changes nothing, such as `Done == phase \in {"paid", "failed"} /\ UNCHANGED vars`, and give it a label in `step()`.
+- 読み手が同意したルールは、それぞれINVARIANTとして書く。ルールは、画面、結果、保存した値、メッセージのどれについてでもよい。モデルにそのルールのための変数がなければ、変数を足す。ルールを成り立たせるために、ルールを弱めることは決してしない。
+- `Next`は、`YouPressPlay \/ YouPressStop`のように、アクションの選言として書く。そうしないと、TLCはすべてのステップを`Next`と名付ける。
+- 出ていくステップのない状態は、正しい終了状態であっても`NoDeadlock`を破る。INVARIANTかPROPERTYがすでにその名前を使っているときは、このルールの名前は`CHECK_DEADLOCK`である。`Done == phase \in {"paid", "failed"} /\ UNCHANGED vars`のように、終了状態でだけ真になり、何も変えないアクションを`Next`に足し、`step()`でそのアクションにラベルを付ける。
 
-## Pick the chart
+## チャートを選ぶ
 
-You do the work that needs judgment: the words on each state and arrow, the phases and their colors, the title, and the report to the reader. Put your work in a view module, and give it with `--view`.
+判断が要る作業は、自分が行う。各状態と矢印の言葉、フェーズとその色、題、読み手へのレポートである。その作業はビューのモジュールに書き、`--view`で渡す。
 
-To show the reader's words, the view exports `state(vars)`. The value that `state()` returns picks the form:
+読み手の言葉を示すために、ビューは`state(vars)`をexportする。`state()`が返す値が、チャートの形を選ぶ。
 
-- A string gives a flat chart: `export const state = (v) => (v.paid ? "Paid" : "Paying");`
-- An array gives parent states: `export const state = (v) => v.main.split(".");`
-- An object gives one parallel region for each key: `export const state = (v) => ({ Playback: v.playback, Volume: v.volume });`
+- 文字列なら、階層のないチャートになる: `export const state = (v) => (v.paid ? "Paid" : "Paying");`
+- 配列なら、親の状態ができる: `export const state = (v) => v.main.split(".");`
+- オブジェクトなら、キーごとに並行する領域が1つずつできる: `export const state = (v) => ({ Playback: v.playback, Volume: v.volume });`
 
-Label each state with what the reader can see or cares about, such as "Paying" or "Lease held, write pending". Keep variable names out of labels. In `vars`, a TLA+ sequence is an object with keys from 1, so `v.pc[1]` is `pc[1]`. A set is an array.
+各状態には、`Paying`や`Lease held, write pending`のように、読み手が見えるものや気にかけるもののラベルを付ける。ラベルに変数名を入れない。`vars`では、TLA+のシーケンスは1から始まるキーを持つオブジェクトなので、`v.pc[1]`は`pc[1]`である。集合は配列である。
 
-The view can also export `step(action, from, to)`. It gets the TLC action name and the values before and after the step, and it returns the label of the arrow. Write each step label as the user sees it happen, such as "you press play" or "the connect fails". Do not name the code or the TLA+ action. Two actions that end the same in the chart get the same label, so that they share one arrow.
+ビューは`step(action, from, to)`もexportできる。この関数は、TLCのアクション名と、ステップの前後の値を受け取り、矢印のラベルを返す。各ステップのラベルは、`you press play`や`the connect fails`のように、それが起きるのをユーザーが見る形で書く。コードやTLA+のアクションの名前を書かない。チャートの上で同じ終わり方をする2つのアクションには同じラベルを付け、1本の矢印を共有させる。
 
-When a step can occur only in some conditions, end its label with the condition in brackets, in the reader's words, such as `you press play [while the file loads]`. In a regions chart, the command writes the condition on the other regions on the arrow, in the words of their labels, such as `[when Offline]`. Your brackets replace it, and two arrows from one state can then look the same. So in a regions chart, do not write brackets for a condition on another region. When a value that no label shows decides where a step goes, name the result in the label, such as "the roster read fails".
+ステップが一部の条件でだけ起きるなら、`you press play [while the file loads]`のように、ラベルの最後に、その条件を読み手の言葉で角括弧に入れて書く。領域のあるチャートでは、コマンドが、ほかの領域についての条件を、それらのラベルの言葉で、`[when Offline]`のように矢印に書く。自分で書いた角括弧はこれを置き換えるので、1つの状態から出る2本の矢印が同じに見えることがある。そのため、領域のあるチャートでは、ほかの領域についての条件を角括弧で書かない。どのラベルにも表れない値がステップの行き先を決めるときは、`the roster read fails`のように、その結果をラベルで名指しする。
 
-The view can also export these:
+ビューは、次のものもexportできる。
 
-- `group(vars)` returns the name of a phase. Each chart state gets the color of its group. When the model states behind one chart state are in different groups, that state gets no color.
-- `colors` gives each group name a color class.
-- `title` is a string that the chart shows at the top.
+- `group(vars)`はフェーズの名前を返す。コマンドは、チャートの各状態に、そのグループの色を付ける。1つのチャートの状態の背後にあるモデルの状態が、別々のグループに属するときは、その状態に色を付けない。
+- `colors`は、各グループの名前に色のクラスを割り当てる
+- `title`は、チャートの上部に表示する文字列である
 
-The command calls `state()` and `group()` at most once for each model state, and `step()` at most once for each step. The chart and the report both use those answers. So make each function depend only on its arguments.
+コマンドは、`state()`と`group()`をモデルの状態ごとに多くて1回、`step()`をステップごとに多くて1回呼ぶ。チャートとレポートは、どちらもその戻り値を使う。そのため、各関数は引数だけに依存させる。
 
-The chart does not draw a step that stays in one label. Split a label when the reader must see such a step.
+チャートは、同じラベルの中にとどまるステップを描かない。読み手がそのようなステップを見る必要があるときは、ラベルを分ける。
 
-Aim for about 20 arrows or fewer, because a busier chart is hard to read. First return coarser labels from `state()`. Give one label to values that act the same, and leave out a detail that the reader does not need, such as a call in flight whose return changes nothing. Keep each state of a bug path, and keep each mark. When a merge changes a `breaks` state to `mayBreak`, it hides where a rule breaks. Do not merge two states that break different rules, because the reader then cannot see which rule breaks where. If the chart is still too busy, return `null` from `step()` for the steps that the reader does not need, such as a reset that every state has, or a step whose arrow repeats what other arrows show. Obey these rules when you hide steps:
+矢印は20本ほどか、それ以下を目指す。それより込み入ったチャートは読みにくいからである。まず、`state()`からもっと粗いラベルを返す。同じように振る舞う値には1つのラベルを付け、読み手に要らない詳細(戻ってきても何も変えない、実行中の呼び出しなど)を省く。バグの経路の各状態と、各マークは残す。まとめた結果、`breaks`の状態が`mayBreak`に変わると、どこでルールが破れるかが見えなくなる。別々のルールを破る2つの状態はまとめない。まとめると、読み手は、どのルールがどこで破れるかを見られなくなるからである。それでもチャートが込み入りすぎるなら、読み手に要らないステップ(すべての状態にあるリセットや、ほかの矢印が示すことを繰り返す矢印のステップなど)について、`step()`から`null`を返す。ステップを隠すときは、次の決まりに従う。
 
-- Keep each chart state reachable by arrows from a start state.
-- Keep at least one arrow out of each chart state that has a step out in the model.
-- Hide all the steps of an arrow, or none of them. When you hide only some, its condition gets narrower.
-- In the hand-off, say which steps the chart hides.
+- チャートの各状態を、開始状態から矢印でたどれるように保つ
+- モデルで出ていくステップを持つチャートの状態には、出ていく矢印を少なくとも1本残す
+- 1本の矢印のステップは、すべて隠すか、1つも隠さないかにする。一部だけを隠すと、その矢印の条件が狭くなる。
+- 引き継ぎでは、チャートがどのステップを隠しているかを書く
 
-## Read the report
+## レポートを読む
 
-- In the chart, a state that breaks a rule has the class `breaks`. When only some model states behind it break the rule, it has the class `mayBreak`. The Legend names the rules of each mark. When two rules break, it names both on one mark, so say in the hand-off which state breaks which rule. In a regions chart, a state gets a mark when each combination of region states that includes it can break a rule. When a combination can break a rule and none of its states has a mark, each state in that combination gets a mark.
-- TLC goes past a state that breaks a rule, so the chart shows the states after a bug.
-- Because TLC goes past bugs, a model with no limit on its states can run without end. Keep the constants small, or add a CONSTRAINT.
-- With a VIEW or a SYMMETRY, TLC counts states that it treats as the same as one state, and the chart draws that one state. An arrow can lead to it rather than to the state that the step reaches, and the report says so.
-- TLC checks the rules in each state past a CONSTRAINT or an ACTION_CONSTRAINT, but it does not explore that state or check it for deadlock. When TLC's shortest path for a rule ends in such a state, the chart draws that state, and the report gives that path. The chart does not draw the other states past the bound. A deadlock in such a state does not show. TLC also checks the rules after each step that an ACTION_CONSTRAINT excludes, also when it reaches the next state another way. When TLC's shortest path for a rule ends with such a step, the chart draws that step.
-- The command checks the rules with TLC on the config as written, with one worker. When a rule breaks, the command removes that rule and runs TLC again, until no rule breaks. After the first break, each run stops at 100,000 distinct states, so that a large model does not run without end. When a run reaches that bound or stops on an error, the report lists the rules that it did not check under "Rules not checked", and the chart does not mark them. A rule that is not checked can hold or break. To check it, remove the rules that break from the config, or make the model smaller. The bound adds a module that changes TLC's order of the variables, so for a property TLC can find a different counterexample than a run without the bound.
-- `tlc.out` is what TLC printed on the config as written. When the chart does not show the bug path of a rule that breaks, `tlc-RULE.out` is what TLC printed for the run that found it. When TLC repeats its first warning, plain TLC prints it twice, but `tlc.out` shows it once, because TLC leaves the second copy out of the output that this command reads. That happens only when Java runs with `-XX:+UseParallelGC`, since otherwise TLC's first warning is its advice to pass that flag, which it prints once.
+- チャートでは、コマンドは、ルールを破る状態に`breaks`のクラスを付ける。その背後にあるモデルの状態の一部だけがルールを破る場合は、`mayBreak`のクラスを付ける。`Legend`は、各マークのルールを名指しする。2つのルールが破れると、`Legend`は1つのマークに両方の名前を書くので、どの状態がどのルールを破るかを引き継ぎで書く。領域のあるチャートでは、ある状態を含む領域の状態の組み合わせが、どれもルールを破りうるときに、その状態にマークを付ける。ある組み合わせがルールを破りうるのに、その組み合わせのどの状態にもマークがないときは、その組み合わせの各状態にマークを付ける。
+- TLCはルールを破る状態の先へも進むので、チャートはバグの後の状態も示す
+- TLCはバグの先へも進むので、状態の数に上限のないモデルは、終わらずに走り続けることがある。定数を小さく保つか、CONSTRAINTを足す。
+- VIEWかSYMMETRYがあると、TLCは同じとみなす状態を1つの状態として数え、チャートはその1つの状態を描く。矢印は、ステップが実際に行き着く状態ではなく、その状態に向かうことがあり、レポートはそのことを書く。
+- TLCは、CONSTRAINTやACTION_CONSTRAINTの範囲の外にある各状態でもルールを検査するが、その状態の先は探索せず、デッドロックも検査しない。あるルールについてのTLCの最短の経路がそのような状態で終わるときは、チャートはその状態を描き、レポートはその経路を示す。チャートは、範囲の外にあるほかの状態を描かない。そのような状態でのデッドロックは表に出ない。TLCは、ACTION_CONSTRAINTが除外する各ステップの後でもルールを検査する。次の状態に別の経路で行き着く場合も同じである。あるルールについてのTLCの最短の経路がそのようなステップで終わるときは、チャートはそのステップを描く。
+- コマンドは、書かれたままの設定で、ワーカーを1つにして、TLCでルールを検査する。ルールが破れると、コマンドはそのルールを外して、どのルールも破れなくなるまでTLCを再び実行する。最初に破れた後は、大きなモデルが終わらずに走り続けないように、コマンドは各実行を100,000個の異なる状態で止める。実行がその上限に達するか、エラーで止まったときは、レポートは検査しなかったルールを`Rules not checked`の下に挙げ、チャートはそれらのルールにマークを付けない。検査していないルールは、成り立つことも破れることもある。検査するには、破れるルールを設定から外すか、モデルを小さくする。上限は、TLCの変数の順番を変えるモジュールを足すので、プロパティについては、上限のない実行とは違う反例をTLCが見つけることがある。
+- `tlc.out`は、書かれたままの設定でTLCが出力したものである。破れるルールのバグの経路をチャートが示さないときは、`tlc-RULE.out`が、そのバグを見つけた実行でTLCが出力したものである。TLCが最初の警告を繰り返すとき、素のTLCはその警告を2回出力するが、`tlc.out`には1回だけ現れる。TLCは、このコマンドが読む出力から2つ目の写しを省くからである。これが起きるのは、Javaを`-XX:+UseParallelGC`付きで実行したときだけである。そうでなければ、TLCの最初の警告は、そのフラグを渡すよう勧める警告であり、TLCはそれを1回だけ出力するからである。
 
-## Show the chart
+## チャートを見せる
 
-Show `chart.mmd` to the user as a `mermaid` code block. The chart has a budget of 500 states, counted by TLC on the config as written. Above that, the chart draws only the paths to the rules that break, and when no rule breaks, the command writes no `chart.mmd`. It still checks each rule, and the report gives the state count and each bug path. To see the whole graph, make the model smaller.
+`chart.mmd`を、`mermaid`のコードブロックとしてユーザーに見せる。チャートの予算は500状態で、書かれたままの設定でTLCが数えた数を使う。それを超えると、チャートは破れるルールへの経路だけを描き、どのルールも破れないときは、コマンドは`chart.mmd`を書かない。それでもコマンドは各ルールを検査し、レポートは状態の数と各バグの経路を示す。グラフの全体を見るには、モデルを小さくする。
 
-Render charts with Pele. When the user asks for an image, or a chart is too large to read as text, follow `references/render.md`. Do not use a different renderer unless the user asks for it.
+チャートはPeleで描画する。ユーザーが画像を求めたときや、チャートが大きすぎてテキストでは読めないときは、`references/render.md`に従う。ユーザーが求めない限り、別のレンダラーを使わない。
 
-## Hand off
+## 引き継ぐ
 
-Give each chart and its Mermaid text to the person who must decide. Add one line for each bug: the rule, the reader's sentence for that rule, and the path as the report numbers it. Say what the model leaves out. Give the command that makes the files again, with a new `--out` folder.
+各チャートとそのMermaidのテキストを、判断しなければならない人に渡す。バグごとに1行を足す。その行には、ルール、そのルールについての読み手の文、レポートが番号を振ったとおりの経路を書く。モデルが省いていることを書く。新しい`--out`のフォルダーを指定して、ファイルを作り直すコマンドを示す。
 
-When the model describes code, replay each bug path against the real code, as a test or a live repro, one step for each action. If a bug does not occur, think that the model is wrong until you show that it is not.
+モデルがコードを表しているときは、各バグの経路を、テストか実際の再現として、アクションごとに1ステップずつ、本物のコードに対して再生する。バグが起きなければ、そうでないと示せるまでは、モデルが間違っていると考える。

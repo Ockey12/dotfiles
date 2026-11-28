@@ -1,51 +1,51 @@
-# Word the prompt
+# プロンプトの書き方
 
-A prompt states the intent and the check for done. The playbook supplies the steps, so a few plain sentences beat a spec.
+プロンプトには、意図と、完了を判定するチェックを書く。手順はプレイブックが用意するので、仕様を書くより、平易な文をいくつか書くほうがよい。
 
-## Put in
+## 入れるもの
 
-- The goal. Say what is wrong or what the user wants.
-- The done check. It can pass or fail. "Make it better" and a duration are not checks.
-- The proof to show. Ask for the real command output, a video of the flow, the stored value, or a before and after number.
-- What the user already knows. A symptom, a repro step, a log, or a link saves the agent a search.
-- The real constraints. "repro first", "don't change any code yet", "zero behavior change", and "let me review before proceeding" each change what the agent does.
+- 目標。何がおかしいのか、ユーザーが何を望んでいるのかを書く。
+- 完了のチェック。成功か失敗かを判定できるものにする。「もっと良くして」や時間の長さは、チェックではない。
+- 示させる証明。本物のコマンドの出力、フローの動画、保存した値、変更の前後の数値を求める。
+- ユーザーがすでに知っていること。症状、再現の手順、ログ、リンクがあれば、エージェントは探す手間を省ける。
+- 本当の制約。「まず再現して」「まだコードは変えないで」「振る舞いの変更はゼロ」「進める前にレビューさせて」は、それぞれエージェントの行動を変える。
 
-## Leave out
+## 入れないもの
 
-- The how. Say what to achieve, and leave the agent room to find a better way.
-- A list of skills or steps. A hand-written order drops or reorders steps the playbook keeps. Name a skill only to override one choice.
-- The user's theory of the cause, until the agent restates the problem. A stated guess narrows the search.
+- やり方。何を達成するかを書き、より良い方法を見つける余地をエージェントに残す。
+- スキルや手順の一覧。手で書いた順番は、プレイブックなら残す手順を落としたり、並べ替えたりする。スキルを挙げるのは、1つの選択を上書きするときだけにする。
+- 原因についてのユーザーの見立て。エージェントが問題を言い直すまでは書かない。口にした推測は、探す範囲を狭める。
 
-## Load the context first
+## 先に文脈を読み込ませる
 
-- For a noisy report, ask the agent to restate the underlying issue in its own words and in plain English before it does anything else. A misreading shows up before any code exists.
-- In a fresh chat, `/recall` earlier work on the topic. Old chats hold context that the new agent lacks.
-- Before a change to unfamiliar code, ask `/how` for the mechanics and `/why` for the reasons. An agent with no traced model fixes the symptom at the first plausible spot.
-- Ask `/teach` to make the case for a choice, as in "convince me it fixes the cause and not the symptom". A case is easier to check than a summary.
+- 雑多な報告では、何かをする前に、根本にある問題をエージェント自身の言葉で、平易に言い直すよう頼む。そうすれば、コードを書く前に読み違いが表に出る。
+- 新しいチャットでは、その話題の以前の作業を`/recall`で呼び戻す。古いチャットには、新しいエージェントにない文脈がある。
+- 慣れないコードを変える前に、仕組みは`/how`に、理由は`/why`に聞く。コードをたどってモデルを作っていないエージェントは、最初にもっともらしく見えた場所で症状を直してしまう。
+- 「症状ではなく原因を直していると納得させて」のように、ある選択の根拠を論じるよう`/teach`に頼む。論証は、要約より確かめやすい。
 
-## Design before the plan
+## 計画の前に設計する
 
-- Never take the first design. Ask for prototypes of a few options, with screenshots or videos for UI, and pick from the evidence.
-- Let prototypes answer the open questions. Don't review an abstract plan adversarially, because reviewers invent risks that never happen.
-- For a shared package or API, ask for the README or a tutorial first, then work back to the code. The doc becomes the target the agent checks itself against.
-- Ask for the plan only after the design is settled. Each step of the plan ends in a check.
+- 最初の設計を、決してそのまま採らない。いくつかの案のプロトタイプ(UIならスクリーンショットか動画付き)を求め、その証拠から選ぶ。
+- 未解決の問題には、プロトタイプに答えさせる。抽象的な計画を敵対的にレビューしない。レビュアーが、決して起きないリスクを作り出すからである。
+- 共有のパッケージやAPIでは、まずREADMEかチュートリアルを求め、そこからコードへさかのぼる。その文書が、エージェントが自分を照らし合わせる目標になる。
+- 計画を求めるのは、設計が決まった後だけにする。計画の各手順は、チェックで終わる。
 
-## Follow up short
+## 追加の指示は短く
 
-- "do it", "continue", and "keep going until done" are whole prompts once the chat holds the task.
-- Start with "new task" when the subject changes. Otherwise the mode treats the message as the next step.
+- チャットがタスクを持った後は、「やって」「続けて」「終わるまで続けて」だけで、完全なプロンプトになる
+- 話題が変わるときは、「新しいタスク」から始める。そうしないと、モードはメッセージを次の手順として扱う。
 
-## Before stepping away
+## 席を外す前に
 
-- Say "im going to bed" or "im stepping away" so the agent stops asking.
-- Write done as checks every iteration can run, and give `/loop` that predicate.
-- Ask for a fresh worktree off a named base.
-- Pre-answer what the agent would stop for, such as "don't ask me before committing".
-- Ask for a decision log to audit later.
-- Give an exit: "if you're truly stuck after a few hours, stop and write up why".
+- エージェントが質問をやめるように、「もう寝る」や「席を外す」と言う
+- 完了を、毎回の反復で実行できるチェックとして書き、その条件を`/loop`に渡す
+- 名前を挙げたベースから、新しいworktreeを切るよう頼む
+- 「コミットの前に聞かないで」のように、エージェントが止まって聞きそうなことに先に答えておく
+- 後で監査できるように、判断ログを頼む
+- 「数時間たっても本当に行き詰まったら、止まって理由を書いて」のように、出口を用意する
 
-## Steer in one line
+## 1行で舵を取る
 
-- Restate the goal: "i said the goal is to repro. i did not ask for a fix yet."
-- Name the principle: "apply prove it works. show me the real output, not the build log."
-- A principle name works because the agent already read the rule. Its reply names the decision the rule changed.
+- 目標を言い直す: 「目標は再現だと言ったよね。まだ修正は頼んでいない。」
+- 原則の名前を挙げる: 「prove it worksを適用して。ビルドのログではなく、本物の出力を見せて。」
+- 原則の名前が効くのは、エージェントがすでにそのルールを読んでいるからである。エージェントの返信は、そのルールが変えた判断を挙げる。

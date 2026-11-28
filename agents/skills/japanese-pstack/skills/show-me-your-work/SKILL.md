@@ -1,27 +1,27 @@
 ---
 name: show-me-your-work
-description: "Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). Local by default; commit it when a reviewer needs the trail to trust the result. Use for /show-me-your-work, autonomous or multi-phase runs, or work a human reviews after stepping away."
+description: "長い作業や、人が見ていない作業で、レビューできる判断の記録を残す。記録は、判断ごとに1行(何を、なぜ、証拠、結果)を書くTSVのログである。既定ではローカルに置き、レビュアーが結果を信頼するのに記録が必要な場合はコミットする。/show-me-your-work、自律した実行や複数のフェーズからなる実行、人間が離れた後でレビューする作業に使う。"
 disable-model-invocation: true
 ---
 
 # Show me your work
 
-Keep one canonical log.
+正式なログを1つだけ残す。
 
-## The format
+## 形式
 
-A single TSV file, one row per decision. Cells stay single-line. Evidence is a pointer, not prose.
+1つのTSVのファイルに、判断ごとに1行を書く。セルは1行に収める。証拠は、文章ではなく参照先にする。
 
-Copy `references/decision-log-template.tsv` (the header row) to start a clean log. Columns:
+新しいログを始めるときは、`references/decision-log-template.tsv`(ヘッダーの行)をコピーする。列は次のとおりである。
 
-- **ts.** ISO8601 timestamp.
-- **phase.** The phase or workstream.
-- **decision.** What was chosen or done, one line.
-- **why.** The reason in plain words. If a principle drove it, say it plainly, not as a jargon tag.
-- **evidence.** A link or path that proves it: commit SHA, PR number, `file:line`, or an artifact, trace, or screenshot path. Never a paragraph.
-- **result.** The outcome or predicate state: `tests green`, `reverted`, `pixel-diff 0`, `INCONCLUSIVE`, `open`.
+- `ts`: ISO8601のタイムスタンプ
+- `phase`: フェーズか、作業の流れ
+- `decision`: 選んだことか行ったことを1行で書く
+- `why`: 平易な言葉で書いた理由。原則に基づく判断なら、専門用語のタグとしてではなく、平易に書く。
+- `evidence`: それを証明するリンクかパス。コミットのSHA、PRの番号、`file:line`、成果物、トレース、スクリーンショットのパスが当たる。段落は書かない。
+- `result`: 結果か、条件の状態(`tests green`、`reverted`、`pixel-diff 0`、`INCONCLUSIVE`、`open`)
 
-An example, plain-spoken so a reviewer reads it at a glance.
+例を示す。レビュアーがひと目で読めるように、平易に書いてある。
 
 ```
 ts	phase	decision	why	evidence	result
@@ -31,52 +31,52 @@ ts	phase	decision	why	evidence	result
 2026-05-24T12:30:00Z	widget	threw out a helper's work because its screenshots were blank	checked the real files instead of trusting its summary	worktree reset	reverted, tightened the instructions for next time
 ```
 
-## Logging a row
+## 行を記録する
 
-Write each entry the way you'd tell a teammate what you did. Plain words, concrete actions, no AI speak or abstract jargon (the **unslop** skill applies to log text too).
+各行は、チームメイトに自分がしたことを伝えるように書く。平易な言葉と具体的な行動で書き、AIらしい言い回しや抽象的な専門用語を使わない(`unslop`スキルはログの文章にも適用する)。
 
-Use the helper `scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>`. It stamps `ts`, writes the header on first use, strips stray tabs/newlines, and prefixes any cell starting with `=`, `+`, `-`, or `@` with a single quote. A bare `printf` appending a row works too, but mind those same bytes if cells come from generated or user-supplied text.
+補助のスクリプト`scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>`を使う。このスクリプトは、`ts`を記入し、最初の使用時にヘッダーを書き、紛れ込んだタブや改行を取り除き、`=`、`+`、`-`、`@`で始まるセルの先頭にシングルクォートを付ける。素の`printf`で行を追記してもよいが、セルが生成した文章やユーザーが渡した文章から来る場合は、同じバイトに注意する。
 
-Log decision points and checkpoints, not every action: a fork chosen, a unit completed with its verification result, a pivot or revert with its trigger, a blocker surfaced, a gate fixed. For loop runs, one row per iteration. Skip the trivial and self-evident.
+すべての行動ではなく、判断の分かれ目とチェックポイントを記録する。選んだ分かれ道、検証の結果とともに終えた単位、きっかけとともに記す方針転換や取り消し、見つかった障害、直したゲートが当たる。ループの実行では、1回の繰り返しごとに1行を書く。自明なことや取るに足りないことは書かない。
 
-A run is one agent conversation, including its later turns and any summary of it. A pickup, a replacement agent, or a new chat starts a new run. When a run adds to a log that already has rows, its first row has phase `start`, and so does its first row after another run's `start` row. So a run that comes back to a log in a later turn first reads the log's last rows to see whether another run wrote since. A `start` row names the `ts` range of the rows before it that this run did not write, and its evidence names this run, such as its agent id. Use phase `start` for nothing else.
+1回の実行とは、1つのエージェントの会話であり、その後のターンと、その会話の要約も含む。引き継ぎ、代わりのエージェント、新しいチャットは、新しい実行を始める。すでに行があるログに実行が書き足す場合は、その実行の最初の行の`phase`を`start`にする。別の実行の`start`の行の後で、その実行が最初に書く行も同じである。そのため、後のターンでログに戻ってきた実行は、まずログの最後の数行を読み、その間に別の実行が書いたかを確かめる。`start`の行には、その行より前にあり、この実行が書いていない行の`ts`の範囲を書き、`evidence`にはこの実行を示すもの(エージェントのIDなど)を書く。`phase`の`start`は、ほかの目的に使わない。
 
-## Where it lives
+## 置き場所
 
-By default the log is a working artifact, not committed. Keep it at `decisions.tsv` in the work dir, or `.audit/<task-slug>.tsv` when several efforts run at once, and leave it out of git.
+既定では、ログは作業用の成果物であり、コミットしない。作業ディレクトリの`decisions.tsv`に置くか、複数の作業を同時に進める場合は`.audit/<task-slug>.tsv`に置き、gitの管理から外す。
 
-Commit it only when the work is ambitious enough that a reviewer needs the trail to trust the result.
+レビュアーが結果を信頼するのに記録が必要なほど、野心的な作業の場合だけコミットする。
 
-## Rules
+## ルール
 
-- Append-only. A wrong call gets a new row that supersedes it. Never edit or delete history.
-- Prefer evidence produced by committed scripts over hand-made one-offs (the **encode-lessons-in-structure** principle skill).
+- 追記だけにする。誤った判断には、それを置き換える新しい行を書く。履歴を編集したり、削除したりしない。
+- 手作りの使い捨てより、コミットしたスクリプトが生み出した証拠を選ぶ(`encode-lessons-in-structure`の原則のスキル)
 
-## Audit the log against the transcript
+## ログをトランスクリプトと突き合わせて監査する
 
-At the end of the run, before handing back, check the log told the truth. Read this run's transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path). Don't glob across `~/.cursor/projects/*/`. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
+実行の終わりに、結果を返す前に、ログが事実を書いているかを確かめる。今のワークスペースの`agent-transcripts/`ディレクトリにある、この実行のトランスクリプトを読む(パスはシステムプロンプトに書いてある)。`~/.cursor/projects/*/`をまたいでglobしない。関係のない非公開のチャットを読むことになる。この実行の行を、実際に起きたことと照らし合わせていく。この実行の行のひと続きは、それぞれ、この実行の`start`の行のどれか(この実行がログを作った場合は最初の行)から始まり、別の実行の次の`start`の行で終わる。
 
-- Check that every row maps to a real decision or action.
-- Check that each row's evidence resolves and shows what the row claims.
-- A fork, pivot, or abandoned approach that shaped the work but isn't logged is a gap. Add it.
+- どの行も、実際の判断か行動に対応していることを確かめる
+- 各行の証拠がたどれて、その行の主張を示していることを確かめる
+- 作業を形づくったのに記録していない分かれ道、方針転換、捨てたやり方は、抜けである。それを書き足す。
 
-Correct the log, not the story. The audit never edits or removes a row, even an invented one. When a row records neither a real decision nor a real action, or its claim or evidence is wrong, add a row that supersedes it with what actually happened and a pointer that resolves. This audit does not check rows outside this run's stretches. If this run's own work shows one of them is wrong, supersede it like any wrong call.
+話をログに合わせるのではなく、ログを直す。監査では、でっち上げの行であっても、行を編集したり消したりしない。行が実際の判断も実際の行動も記録していない場合や、主張か証拠が誤っている場合は、実際に起きたことと、たどれる参照先を書いた行を足して、その行を置き換える。この監査は、この実行のひと続きの外にある行を確かめない。この実行自身の作業から、そうした行のどれかが誤っているとわかったら、ほかの誤った判断と同じように、新しい行で置き換える。
 
-## Cross-model review of the trail
+## 別のモデルによる記録のレビュー
 
-Before handing back, spawn a subagent on another vendor's model than the one that did the work. Self-review is not a substitute. The subagent reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+結果を返す前に、作業したモデルとは別のベンダーのモデルで、サブエージェントを起動する。自分でのレビューは代わりにならない。サブエージェントは、監査の記録と実行のトランスクリプトを読み、ユーザーが注意すべきことを指摘する。作業のやり直しではなく、最善でないところや危ういところを探す。各サブエージェントの推論レベルは、`poteto-mode`スキルの「サブエージェント」の節に従って、仕事に合わせて選ぶ。
 
-- Decisions logged with weak or absent evidence.
-- Verification steps skipped or claimed without proof in the transcript.
-- Choices that look risky in hindsight (premature, scope-creeping, papering over a symptom).
-- Gaps the user would otherwise miss on a casual skim.
+- 証拠が弱いか、証拠がないまま記録した判断
+- 飛ばした検証の手順や、トランスクリプトに証明がないのに行ったと主張した検証の手順
+- 後から見ると危うい選択(早すぎる、範囲が広がっていく、症状を取り繕う)
+- ざっと目を通しただけでは、ユーザーが見逃す抜け
 
-Every reply for a run that produced a trail ends with an "Attention" section. Lead with the reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments. "No flags" is a valid value. The model name is not.
+記録を残した実行の返信は、どれも`Attention`の節で終える。最初に、レビュアーのモデルを1行で書き(`reviewed by <model>`)、続けて、特定の行や場面を指す指摘を1つずつ挙げる。`No flags`は正当な値である。モデルの名前だけでは、正当な値にならない。
 
-## Reviewing the trail
+## 記録をレビューする
 
-Read top to bottom, follow the evidence pointers, spot-check. GitHub renders a committed TSV as a table. `column -s$'\t' -t decisions.tsv` renders it in a terminal.
+上から下へ読み、証拠の参照先をたどり、抜き取りで確かめる。GitHubは、コミットしたTSVを表として表示する。ターミナルでは、`column -s$'\t' -t decisions.tsv`で表示できる。
 
-## Composing this skill
+## このスキルを組み合わせる
 
-Other skills route their audit trail here instead of inventing one. Reference it by name and let it own the format. Don't restate the columns.
+ほかのスキルは、監査の記録を自分で考え出さずに、このスキルに任せる。このスキルを名前で参照し、形式はこのスキルに任せる。列をもう一度書かない。

@@ -1,58 +1,58 @@
 ---
 name: maintain-formal-verification-skill
-description: "Bring a project's formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code. Use for /maintain-formal-verification-skill, \"is the model still true to the code\", or after merges and refactors that touched verified code without rechecking it."
+description: "コードが変わった後に、プロジェクトの形式検証をコードに合わせ直す。検証済みのコードに触れたコミットを見つけ、今のコードを記述するようにモデル、ハーネス、性質を更新し、再実行し、各失敗が検証のずれかコードのバグかを伝える。/maintain-formal-verification-skill、「このモデルはまだコードに忠実か」という依頼や、検証済みのコードに触れたのに再確認しなかったマージやリファクタリングの後に使う。"
 disable-model-invocation: true
 ---
 
 # Maintain a formal verification skill
 
-A formal check proves a property of what it describes. When the code changes and the verification does not, the check can keep passing while it describes code that no longer exists. That pass is the dangerous case, because it looks like a proof. This skill is the upkeep loop for a verify skill that `/create-formal-verification-skill` generated, or for any project-local skill that runs a model checker, prover, or code-level verifier against named code. The project-local skill handles a change that an agent makes while it uses that skill. This skill handles the changes that skipped it: merges, edits made without the skill, and drift that builds up across many commits.
+形式的なチェックは、それが記述するものの性質を証明する。コードが変わり、検証が変わらなければ、チェックは、もう存在しないコードを記述したまま通り続けることがある。その成功こそが危険なケースである。証明のように見えるからである。このスキルは、`/create-formal-verification-skill`が生成した検証スキルや、名前を挙げたコードに対してモデル検査器、証明器、コードレベルの検証器を実行する、任意のプロジェクトローカルのスキルを保守するループである。プロジェクトローカルのスキルは、エージェントがそのスキルを使いながら行う変更を扱う。このスキルは、そこを通らなかった変更を扱う。マージ、スキルを使わずに行った編集、多くのコミットにわたって積み重なったずれである。
 
-## Outcomes
+## 結果
 
-Give each check one outcome, and say which:
+各チェックに結果を1つ付け、どれかを伝える。
 
-- **in sync**: no change since the last sync alters what the check describes, and the check passes.
-- **updated**: the code changed, the verification now describes the new code, and the check passes.
-- **bug**: the verification describes the current code, and the code breaks the property. This is a finding about the code. It is not drift.
-- **blocked**: the check could not be brought back in line or could not run. Say exactly why.
+- `in sync`: 前回の同期から、チェックが記述するものを変えた変更はなく、チェックが通る
+- `updated`: コードが変わり、検証が新しいコードを記述するようになり、チェックが通る
+- `bug`: 検証は今のコードを記述しており、コードが性質を破る。これはコードについての発見である。ずれではない。
+- `blocked`: チェックをコードに合わせ直せなかったか、実行できなかった。理由を正確に伝える。
 
-A check can be both updated and bug: the update makes the verification describe the code again, and then the property fails on it.
+1つのチェックが`updated`と`bug`の両方になることもある。更新で検証が再びコードを記述するようになり、そのうえで性質が失敗する場合である。
 
-## Edit scope
+## 編集の範囲
 
-Edit only the verification: models, harnesses, property files, and the verify skill itself. Never edit product code during a run, unless the user asks you to. When a property fails on the current code, do not weaken the property or the model to make it pass. Report the failure.
+編集するのは検証だけである。モデル、ハーネス、性質のファイル、検証スキルそのものが当たる。ユーザーに頼まれない限り、実行中にプロダクトのコードを編集しない。今のコードで性質が失敗したら、通すために性質やモデルを弱めない。失敗を報告する。
 
-## Pass
+## 点検
 
-1. **Find the checks.** A verify skill has no fixed name, so find it by what it does: a project skill that runs a model checker, a prover, or another verifier against named code. Read each one you find, or the one the user named. For each check, collect the property, the code it covers, the bounds and assumptions, the command that runs it, and the commit where it was last confirmed to describe the code. If no verify skill exists, stop and point at `/create-formal-verification-skill`. If the skill does not record a sync commit, use the last commit that changed the verification files, and say that you did.
+1. チェックを見つける。検証スキルには決まった名前がないので、何をするかで見つける。名前を挙げたコードに対して、モデル検査器、証明器、またはほかの検証器を実行するプロジェクトのスキルである。見つけたものを1つずつ読むか、ユーザーが挙げたものを読む。各チェックについて、性質、対象のコード、上限と仮定、実行するコマンド、コードを記述していると最後に確かめたコミットを集める。検証スキルがなければ、止まって`/create-formal-verification-skill`を案内する。スキルが同期コミットを記録していなければ、検証のファイルを最後に変えたコミットを使い、そうしたことを伝える。
 
-2. **Run it as it is.** Run each check once before you change anything, and record the result. A pass here does not tell you that the code is correct. It tells you that the old description still holds. A failure here can be drift or a bug. Do not decide which until step 5.
+2. そのまま実行する。何かを変える前に各チェックを1回実行し、結果を記録する。ここで通っても、コードが正しいとは分からない。分かるのは、古い記述がまだ成り立つことである。ここでの失敗は、ずれのこともバグのこともある。どちらかは手順5まで決めない。
 
-3. **Read every change to covered code.** Diff the covered files from the sync commit to the current commit, and read each commit message. Also look for code that moved: a covered function that is renamed, split, or moved to another file is still covered code. Also look for new code that touches the state that a check guards, such as a new function that writes the same fields. For each change, decide which of these it is:
-   - **No effect.** The change does not alter anything the verification describes, such as formatting, comments, or code paths that the verification does not cover. Check this against the model or harness, not against the commit message.
-   - **The verification no longer describes the code.** A step that was one indivisible action is now two, a branch was added or removed, a check moved, a new path reaches the guarded state, or a value now has a different range. The model or harness must change.
-   - **The promise changed on purpose.** The change alters what the code promises, and evidence in the change says that this is intended: the doc comment, the tests, the changelog, or the commit message. The property must change, and you must cite that evidence.
-   - **The promise may be broken.** The code changed, and no evidence says that the promise changed. Treat a failure that follows as a bug candidate.
+3. 対象のコードへの変更をすべて読む。同期コミットから今のコミットまでの、対象のファイルのdiffを取り、各コミットメッセージを読む。移動したコードも探す。名前を変えた、分けた、別のファイルに移した対象の関数も、まだ対象のコードである。チェックが守る状態に触れる新しいコードも探す。同じフィールドに書き込む新しい関数などである。各変更について、次のどれに当たるかを決める。
+   - 影響がない。変更は、書式、コメント、検証が対象にしないコードの経路のように、検証が記述するものを何も変えない。これは、コミットメッセージではなく、モデルやハーネスに照らして確かめる。
+   - 検証がもうコードを記述していない。分割できない1つの動作だった手順が2つになった、分岐を足したか消した、チェックが移動した、新しい経路が守られた状態に届く、値の範囲が変わった、といった場合である。モデルかハーネスを変えなければならない。
+   - 約束を意図して変えた。変更がコードの約束を変え、それが意図したものだと変更の中の証拠が示している。証拠とは、ドキュメントコメント、テスト、変更履歴、コミットメッセージである。性質を変えなければならず、その証拠を引用しなければならない。
+   - 約束が破れているかもしれない。コードが変わり、約束が変わったことを示す証拠がない。その後に続く失敗は、バグの候補として扱う。
 
-4. **Update from the code, not from the result.** Change the model or harness so that each changed part again points to code that a reviewer can open, and keep one indivisible step in the code as one step in the verification. Write the update from the code before you rerun, and do not shape it by what makes the check pass. Change a property only for a promise that changed on purpose. Write down the old wording, the new wording, and the evidence. Keep the bounds unless the change makes them wrong. If you must reduce a bound, say so in the report.
+4. 結果からではなく、コードから更新する。変わった各部分が再びレビュアーが開けるコードを指すように、モデルかハーネスを変え、コードの分割できない1つの手順を、検証でも1つの手順に保つ。更新は再実行の前にコードから書き、チェックを通すものに合わせて形を決めない。性質を変えるのは、意図して変えた約束のためだけにする。古い文言、新しい文言、証拠を書き残す。変更で上限が正しくなくなった場合を除き、上限を保つ。上限を下げなければならないなら、報告でそう伝える。
 
-5. **Rerun and judge each result.**
-   - **Pass:** the check can now pass on a description that has lost the ability to fail. Break the new code the way the property guards against, such as removing a new check or reordering a new step, and confirm that the check catches it. Then drop the break.
-   - **Fail:** replay the counterexample against the real code, step by step. If a step cannot happen in the code, the verification is wrong. Fix the verification, and say what was wrong. If every step can happen, it is a bug. Name the commit that introduced it, tell the counterexample as a sequence of steps in the code's own words, and state the harm in one sentence. If a cheap test or reproduction against the real code shows the bug, add it to the report as evidence. Do not commit it to the product code.
+5. 再実行し、各結果を判断する
+   - 通った場合: チェックは、失敗する力を失った記述の上でも通りうる。性質が防ぐやり方で新しいコードを壊し(新しいチェックを取り除く、新しい手順を入れ替えるなど)、チェックがそれを捉えることを確かめる。そのあと壊した変更を捨てる。
+   - 失敗した場合: 反例を、本物のコードに対して1手順ずつ再生する。コードで起こりえない手順があれば、検証が間違っている。検証を直し、何が間違っていたかを伝える。すべての手順が起こりうるなら、それはバグである。それを持ち込んだコミットを挙げ、反例をコード自身の言葉で手順の並びとして伝え、害を1文で述べる。本物のコードに対する安いテストか再現がバグを示すなら、それを証拠として報告に加える。それをプロダクトのコードにコミットしない。
 
-6. **Update the verify skill.** Update the code that each check covers, the commands, the bounds, the assumptions, and the sync commit. Set the sync commit to the commit that you checked. Do not move the sync commit for a blocked check, and say so in the report. Then follow the verify skill once as the next agent would, so that you know its steps still run.
+6. 検証スキルを更新する。各チェックが対象にするコード、コマンド、上限、仮定、同期コミットを更新する。同期コミットは、確かめたコミットにする。`blocked`のチェックでは同期コミットを動かさず、報告でそう伝える。そのあと、次のエージェントと同じように検証スキルに1回従い、その手順がまだ動くことを確かめる。
 
-## Report
+## 報告
 
-Tell the user, for each check:
+各チェックについて、次をユーザーに伝える。
 
-- the outcome, and the commits that you read;
-- what changed in the verification and why, with a short reason for each change: the code changed shape, or the promise changed on purpose (with the evidence);
-- the rerun result, and the break that you used to show the updated check can still fail;
-- each bug, in plain words: the counterexample as steps in the code's words, the harm, and the commit that introduced it;
-- what the verification still does not cover, including new code that it should cover and does not.
+- 結果と、読んだコミット
+- 検証で何を、なぜ変えたか。変更ごとに短い理由を添える。理由は、コードの形が変わったか、約束を意図して変えたか(証拠を添える)である。
+- 再実行の結果と、更新したチェックがまだ失敗できることを示すために使った壊し方
+- 各バグの平易な説明。コードの言葉で手順として書いた反例、害、それを持ち込んだコミットである。
+- 検証がまだ対象にしていないこと。対象にすべきなのにしていない新しいコードも含める。
 
-Say outright which failures were drift in the verification and which were bugs in the code. For a check that passed before you updated it and fails after, say that the old pass was on a stale description.
+どの失敗が検証のずれで、どれがコードのバグだったかを、はっきり伝える。更新する前は通り、更新した後に失敗するチェックについては、古い成功が古くなった記述の上のものだったと伝える。
 
-Put the verification updates in a change of their own, separate from any product fix.
+検証の更新は、プロダクトの修正とは別の、独立した変更にまとめる。
