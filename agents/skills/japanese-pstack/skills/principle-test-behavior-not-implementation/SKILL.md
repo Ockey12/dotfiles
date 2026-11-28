@@ -1,16 +1,16 @@
 ---
 name: principle-test-behavior-not-implementation
-description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
+description: "テストを書く、変える、残すときに適用する。コードの利用者が観察できることをアサートし、その振る舞いが壊れたときにテストが失敗し、内部だけが変わったときは通り続けるようにする。"
 disable-model-invocation: true
 ---
 
 # Test Behavior, Not Implementation
 
-A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
+テストとは、コードの利用者がそのインターフェースを通して観察できることについての主張である。戻り値、エラー、読み戻せる状態、外部のシステムへの影響が当たる。プライベートなヘルパー、内部の呼び出しの順番、途中のデータは実装である。
 
-Judge each test against two imagined edits:
+各テストを、想像した2つの編集に照らして判断する。
 
-- **Break the behavior** (a wrong value, a skipped or doubled effect). If the test still passes, it proves nothing. The usual causes are a loose assertion, an expected value computed by the code under test, and an assertion on data the test built itself.
-- **Change the internals** and keep every observable result. If the test fails, it is pinned to the implementation.
+- 振る舞いを壊す(誤った値、省かれた作用や2回起きた作用)。それでもテストが通るなら、そのテストは何も証明していない。よくある原因は、緩いアサーション、テスト対象のコードで計算した期待値、テスト自身が作ったデータへのアサーションである。
+- 観察できる結果をすべて保ったまま、内部を変える。テストが失敗するなら、そのテストは実装に縛られている。
 
-Keep a test that catches the first edit and survives the second. Rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an external service receives is behavior. A call to an internal helper is not. Pair "this never happens" with a case where it does happen. Assert the error type that callers branch on, not the message.
+1つ目の編集を捕まえ、2つ目の編集では通り続けるテストを残す。それ以外は書き直すか削除する。具体的な入力を使い、公開のインターフェースからコードを動かし、期待値は要件から導く。外部のサービスが受け取るものは振る舞いである。内部のヘルパーの呼び出しは振る舞いではない。「これは決して起きない」というアサーションには、それが実際に起きるケースを組み合わせる。アサートするのは、呼び出し元が分岐に使うエラーの型であり、メッセージではない。

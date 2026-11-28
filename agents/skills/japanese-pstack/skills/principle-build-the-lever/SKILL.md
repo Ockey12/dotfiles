@@ -1,14 +1,14 @@
 ---
 name: principle-build-the-lever
-description: "Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+description: "大量の作業に限らず、自明でない作業すべてに適用する。編集、移行、分析、チェックが当たる。手作業ではなく、作業を行うか証明する道具(codemod、スクリプト、ジェネレーター、サブエージェントが従うスキル)を作る。その道具が、レビュアーが再実行できる成果物になる。"
 disable-model-invocation: true
 ---
 
 # Build the Lever
 
-When the work isn't trivial, build the tool that does it (a codemod, script, generator, or rerunnable check) instead of doing it by hand. The bar is triviality, not repetition. Skip the tool only for a couple of obvious edits.
+作業が自明でないなら、手作業ではなく、その作業を行う道具(codemod、スクリプト、ジェネレーター、再実行できるチェック)を作る。基準は、繰り返しかどうかではなく、自明かどうかである。道具を省いてよいのは、明らかな編集が2、3個だけのときである。
 
-- Do the first unit by hand, then build the tool and prove it by rerunning it on that unit. Make it safe to rerun.
-- A deterministic tool beats fan-out. When you do fan out, write the recipe, the verification contract, and the fences as one skill the delegates read and cannot edit.
-- Applying this produces a file. No script, codemod, generator, or delegate skill in the diff means you didn't apply it. Commit it when the work outlives the session.
-- Build the smallest script that does or proves the job, never a framework.
+- 最初の1単位は手で行い、それから道具を作り、その単位で再実行して道具を証明する。再実行しても安全にする。
+- 決定的な道具は、ファンアウトに勝る。ファンアウトするときは、手順、検証の約束、越えてはならない範囲を、委任先が読めて編集できない1つのスキルとして書く。
+- この原則を適用すると、ファイルができる。diffにスクリプト、codemod、ジェネレーター、委任先のスキルがないなら、適用していない。作業がセッションより長く続くなら、それをコミットする。
+- フレームワークではなく、作業を行うか証明する最小のスクリプトを作る

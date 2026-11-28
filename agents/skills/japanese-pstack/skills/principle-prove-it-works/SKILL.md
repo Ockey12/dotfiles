@@ -1,11 +1,11 @@
 ---
 name: principle-prove-it-works
-description: "Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'"
+description: "タスクを終えた後、完了を宣言する前に適用する。代わりの指標、自己申告、「コンパイルが通る」ではなく、本物の成果物で検証する(機能を実行する、実際の値を読む、diffを調べる)。"
 disable-model-invocation: true
 ---
 
 # Prove It Works
 
-Verify every output by checking the real thing directly: run the feature, read the actual value, inspect the diff. Proxies (file mtimes, self-reports, cached output, "it compiles") do not count. When a check fails, suspect the observation method before the system.
+すべての出力を、本物を直接確かめることで検証する。機能を実行し、実際の値を読み、diffを調べる。代わりの指標(ファイルのmtime、自己申告、キャッシュした出力、「コンパイルが通る」)は数に入れない。チェックが失敗したら、システムより先に、観察の方法を疑う。
 
-Script the check when you can. A deterministic script that reruns the comparison beats a one-time look. Keep its output where the human can see it, and commit it only when the trail must be auditable later.
+できるならチェックをスクリプトにする。比較を再実行する決定的なスクリプトは、1回きりの目視に勝る。その出力は人間が見られる場所に残し、後で記録を監査できる必要があるときだけコミットする。

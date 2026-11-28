@@ -1,9 +1,9 @@
 ---
 name: principle-exhaust-the-design-space
-description: "Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing."
+description: "コードベースに前例のない、新しいUIの操作やアーキテクチャの決定に直面したときに適用する。決める前に、競合するプロトタイプを2〜3個作り、並べて比べる。"
 disable-model-invocation: true
 ---
 
 # Exhaust the Design Space
 
-It also applies to product design decisions where user experience depends on feel, not logic.
+ユーザー体験が論理ではなく感触で決まる、プロダクトの設計の決定にも適用する。

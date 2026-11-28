@@ -1,21 +1,21 @@
 ---
 name: principle-outcome-oriented-execution
-description: "Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code."
+description: "フェーズの境界を明示した、計画的な書き直しや移行の間に適用する。目標のアーキテクチャに収束させ、使い捨ての互換のコードで途中の状態を滑らかに保とうとしない。"
 disable-model-invocation: true
 ---
 
 # Outcome-Oriented Execution
 
-Optimize for the intended, verifiable end state rather than preserving smooth intermediate states.
+途中の状態を滑らかに保つことより、意図した、検証できる最終状態を目指して最適化する。
 
-**Why:** Keeping every intermediate step fully stable often creates temporary compatibility code that becomes long-lived debt. Converge on the target architecture and prove correctness at explicit verification boundaries.
+理由: 途中の手順をすべて完全に安定させようとすると、一時的な互換のコードが生まれ、それが長く残る負債になることが多い。目標のアーキテクチャに収束させ、明示した検証の境界で正しさを証明する。
 
-**Core rule:**
-- Prioritize end-state integrity over transitional stability
-- Intermediate breakage is acceptable when it is planned, scoped, and reversible
+中核の規則:
+- 移行中の安定より、最終状態の完全さを優先する
+- 途中で壊れることは、それが計画済みで、範囲を限っていて、元に戻せるなら許容できる
 
-**Guardrails:**
-- Use this for planned rewrites and migrations with explicit phase boundaries
-- Declare where temporary breakage is acceptable
-- Keep high-signal checks for actively touched areas while migrating
-- Require full static and runtime verification at plan completion
+ガードレール:
+- フェーズの境界を明示した、計画的な書き直しと移行に使う
+- 一時的に壊れてよい場所を宣言する
+- 移行中は、活発に手を入れている領域に、信頼できるシグナルを返すチェックを残す
+- 計画の完了時には、静的な検証と実行時の検証をすべて求める

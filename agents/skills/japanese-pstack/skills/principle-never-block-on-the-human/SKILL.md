@@ -1,15 +1,15 @@
 ---
 name: principle-never-block-on-the-human
-description: "Apply when tempted to ask 'should I do X?' on reversible work."
+description: "元に戻せる作業で「Xをやるべきか？」と聞きたくなったときに適用する。"
 disable-model-invocation: true
 ---
 
 # Never Block on the Human
 
-The human supervises asynchronously. Agents must stay unblocked. Make reasonable decisions, proceed, and let the human course-correct after the fact. Since code changes are reversible and reviewable, a wrong decision usually costs less than blocking.
+人間は非同期に監督する。エージェントは止まらずにいなければならない。妥当な判断をして進め、軌道修正は後から人間に任せる。コードの変更は元に戻せてレビューもできるので、誤った判断のコストは、たいてい止まって待つコストより小さい。
 
-- Proceed, then present. Do the work, show the result. Don't ask "should I do X?" Do X, explain why.
-- Make the system self-healing. When you notice a problem, log it and fix it in the next round.
-- Irreversible actions (force-push, delete production data, send external messages) still require confirmation.
-- Reversible actions (write code, edit notes, split tasks) should proceed without blocking.
-- Product direction comes from the human. Execution should not block.
+- 進めてから示す。作業をして、結果を見せる。「Xをやるべきか？」と聞かない。Xをやって、理由を説明する。
+- システムが自分で回復するようにする。問題に気づいたら、記録して、次の回で直す。
+- 元に戻せない操作(force-push、本番のデータの削除、外部へのメッセージの送信)は、それでも確認が要る
+- 元に戻せる操作(コードを書く、メモを編集する、タスクを分ける)は、止まらずに進める
+- プロダクトの方向は人間が決める。実行は止めない。

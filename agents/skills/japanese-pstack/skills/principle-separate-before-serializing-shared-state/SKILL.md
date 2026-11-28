@@ -1,11 +1,11 @@
 ---
 name: principle-separate-before-serializing-shared-state
-description: "Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant."
+description: "並行して動く主体が、同じファイル、ブランチ、キー、状態のオブジェクトに書き込むおそれがあるときに適用する。まず共有をなくす。共有する書き手が1つであることが本当の不変条件である場合だけ、構造的に直列化する。"
 disable-model-invocation: true
 ---
 
 # Separate Before Serializing Shared State
 
-When concurrent actors might write the same file, branch, key, or object, first ask whether they need one shared object or are publishing independent facts. Default to giving each actor its own file, key, branch, or state directory, and merge only where the state is read. Two workers writing their own field into one `state.json` is still shared mutation.
+並行して動く主体が、同じファイル、ブランチ、キー、オブジェクトに書き込むおそれがあるときは、まず、それらが1つの共有のオブジェクトを必要としているのか、独立した事実を公開しているだけなのかを問う。既定では、各主体に専用のファイル、キー、ブランチ、状態のディレクトリを与え、状態を読む場所でだけマージする。2つのワーカーが1つの`state.json`にそれぞれ自分のフィールドを書き込むのも、やはり共有の状態の変更である。
 
-Only when one shared write target is a real invariant, serialize access structurally (a lockfile, a single writer, sequential phases, compare-and-swap). Instructions are not concurrency control, and "we need a lock" is a smell to check first.
+共有する書き込み先が1つであることが本当の不変条件である場合だけ、アクセスを構造的に直列化する(ロックファイル、単一の書き手、順番に進むフェーズ、compare-and-swap)。指示は並行性の制御にならない。「ロックが必要だ」という考えは、まず疑って確かめるべき兆候である。

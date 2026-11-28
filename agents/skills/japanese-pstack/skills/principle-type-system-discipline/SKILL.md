@@ -1,15 +1,15 @@
 ---
 name: principle-type-system-discipline
-description: "Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
+description: "型を設計するとき、関数のシグネチャをレビューするとき、静的型付けの言語でコードを書くときに適用する。不正な状態を表現できなくし、意味を持つプリミティブにブランドを付け、外部のデータは境界でパースし、バリアントを網羅し、権威あるスキーマから型を導く。"
 disable-model-invocation: true
 ---
 
 # Type System Discipline
 
-Make the compiler reject impossible states, mismatched primitives, and unhandled variants.
+ありえない状態、取り違えたプリミティブ、扱っていないバリアントを、コンパイラーが拒むようにする。
 
-- **Brand semantic primitives.** If two arguments share a primitive type but mean different things, give each its own type. Validate once at creation.
-- **External data is untyped until parsed.** JSON, RPC payloads, CLI args, config, environment variables, and database rows go through a parse function at the boundary that returns the typed model.
-- **Derive types from authoritative schemas.** When a schema file owns a shape, derive the type from it instead of hand-rolling a parallel one.
+- 意味を持つプリミティブにブランドを付ける。2つの引数が同じプリミティブの型で意味が違うなら、それぞれに専用の型を与える。検証は、作るときに1回だけ行う。
+- 外部のデータは、パースするまで型がない。JSON、RPCのペイロード、CLIの引数、設定、環境変数、データベースの行は、境界で、型付きのモデルを返すパース関数を通す。
+- 型は、権威あるスキーマから導く。スキーマのファイルが形を決めているなら、並行する型を手で書かず、そのスキーマから型を導く。
 
-For TypeScript syntax, see the **typescript-best-practices** skill.
+TypeScriptの構文については、`typescript-best-practices`スキルを参照する。
