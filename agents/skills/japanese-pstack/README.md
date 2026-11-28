@@ -82,7 +82,7 @@ Claude Codeは、リポジトリのルートにある[`harness/pstack/`](https:/
 | [babysit](./skills/poteto-mode/playbooks/babysit.md) | PRやスタックを、マージできる状態まで進める。対象は、コンフリクト、レビューのスレッド、CIだ。 |
 | [shipping](./skills/poteto-mode/playbooks/shipping.md) | グリーンのスタックを独立に検証し、検証済みで連続した部分を下から順にマージする。既定ではGitHubを通し、使えるならOriginを通す。 |
 | [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | 長いタスクを、止まらずに完了まで進める。 |
-| [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | 独立したPRを、PRごとに1人の担当者を置いてマージまで進める。コードの準備ができた各headをswarmが検証し、そのあとパッチを変えるたびに新しくチェックする。 |
+| [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | 独立したPRを、PRごとに1人のオーナーを置いてマージまで進める。コードの準備ができた各headをswarmが検証し、そのあとパッチを変えるたびに新しくチェックする。 |
 | [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | マージしないautopilot-full。オペレーターがレビューしてマージするPRを作って検証し、PRは、それが土台にするPRの上にだけ積む。 |
 | [session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | 前のエージェントの進行中の作業を、再開するか引き継ぐ。 |
 | [pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | あとで再開できるように、進行中の作業をきれいに中断する。 |
