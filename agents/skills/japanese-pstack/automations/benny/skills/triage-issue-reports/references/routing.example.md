@@ -1,8 +1,8 @@
-# Routing map example
+# 振り分けのマップの例
 
-Copy this file outside `.cursor/automations/benny/`, for example to `.cursor/benny/routing.md`, and replace every placeholder. Point `routing.map_path` at the copy. Pack refreshes must not overwrite it.
+このファイルを`.cursor/automations/benny/`の外(たとえば`.cursor/benny/routing.md`)にコピーし、プレースホルダーをすべて置き換える。`routing.map_path`がそのコピーを指すようにする。パックを更新しても、コピーを上書きしてはならない。
 
-The triage skill treats this as data. A route needs evidence from the report or cause trace. A keyword match alone is not enough.
+トリアージのスキルは、このファイルをデータとして扱う。振り分け先を選ぶには、報告か原因の追跡から得た証拠が要る。キーワードが一致するだけでは足りない。
 
 ```yaml
 routes:
@@ -51,11 +51,11 @@ ping_policy:
     - "unverified-owner"
 ```
 
-## Rules
+## ルール
 
-- Leave `fallback.destination` empty unless one team accepts all unmatched reports.
-- Use stable product areas, code paths, and error signatures.
-- Do not include private data in a public copy.
-- Do not paste raw user or channel IDs into an example that will be published.
-- Keep feature-owner pings off until the target team agrees to them.
-- A reroute tells the reporter where to go. The automation never cross-posts.
+- 一致しない報告をすべて受け入れるチームがない限り、`fallback.destination`は空にしておく
+- 変わりにくいプロダクトの領域、コードの経路、エラーのシグネチャを使う
+- 公開するコピーに、非公開のデータを含めない
+- 公開する例に、ユーザーやチャンネルのIDをそのまま貼らない
+- 対象のチームが同意するまで、機能のオーナーへのメンションはオフにしておく
+- 振り直しでは、報告者に行き先を伝える。オートメーションは、ほかのチャンネルに投稿しない。

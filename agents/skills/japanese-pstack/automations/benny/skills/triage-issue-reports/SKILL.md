@@ -1,217 +1,217 @@
 ---
 name: triage-issue-reports
-description: Triage Slack issue reports with one thread-only verdict, evidence review, cause-aware routing, tracker dedupe, and fail-closed ticket creation. Use only from the configured Benny triage automation.
+description: Slackの不具合報告をトリアージする。スレッドの中だけに投稿する1つの判定、証拠の確認、原因を踏まえた振り分け、トラッカーでの重複の確認、安全側に倒したチケットの作成を行う。設定したBennyのトリアージのオートメーションからだけ使う。
 disable-model-invocation: true
 ---
 
 # Triage issue reports
 
-Classify one Slack report and post one useful verdict in its source thread. Create a tracker issue only for a clear, new bug. Do not reproduce or fix it here.
+Slackの報告を1件分類し、役に立つ判定を1つ、報告元のスレッドに投稿する。トラッカーのissueは、明らかな新しいバグの場合だけ作る。ここでは再現も修正もしない。
 
-Load the external Benny configuration supplied by the automation. If the config is missing, malformed, or incomplete, stop without posting or writing to the tracker.
+オートメーションが渡す、外部のBennyの設定を読み込む。設定がないか、形式が誤っているか、不完全な場合は、投稿もトラッカーへの書き込みもせずに止まる。
 
-## Hard safety rules
+## 厳守する安全のルール
 
-- The source channel and root thread coordinates are immutable.
-- Never post a root message in the source channel.
-- Never post to another channel, broadcast a reply, send a DM, or start a replacement thread.
-- Preflight the source parent before any tracker write and immediately before the verdict post.
-- If the parent is missing, deleted, inaccessible, or uncertain, stop with no writes.
-- Post one substantive verdict. Do not narrate progress.
-- The coordinator is the only Slack poster.
-- Delegated workers return findings only. They must be read-only and receive no Slack credentials or write actions.
-- Every child prompt must forbid `SendSlackMessage`, `PostToSlack`, `chat.postMessage`, and every other Slack write.
-- If worker isolation cannot enforce those limits, do the work in the coordinator.
-- Never create an issue that cannot link back to the source thread.
-- Prefer no ticket over a guessed or duplicate ticket.
-- Apply pstack's `principle-separate-before-serializing-shared-state` to source coordinates.
-- Apply pstack's `principle-minimize-reader-load` and `unslop` skills to the final verdict.
+- 報告元のチャンネルとルートのスレッドの座標は、変えない値である
+- 報告元のチャンネルにルートメッセージを投稿しない
+- ほかのチャンネルへの投稿、返信のチャンネルへの同時送信、DMの送信、代わりのスレッドの作成をしない
+- トラッカーに書き込む前と、判定を投稿する直前には、報告元の親メッセージを事前確認する
+- 親メッセージがない、削除された、アクセスできない、または確かでない場合は、何も書き込まずに止まる
+- 中身のある判定を1つ投稿する。途中経過を逐一書かない。
+- Slackに投稿するのはコーディネーターだけである
+- 委任したワーカーは、発見したことだけを返す。ワーカーは読み取り専用にし、Slackの認証情報も書き込みのアクションも渡さない。
+- 子のプロンプトでは必ず、`SendSlackMessage`、`PostToSlack`、`chat.postMessage`と、ほかのすべてのSlackへの書き込みを禁じる
+- ワーカーの隔離でその制限を強制できない場合は、コーディネーターがその作業を行う
+- 報告元のスレッドへのリンクを持てないissueは作らない
+- 当て推量のチケットや重複したチケットより、チケットを作らないほうを選ぶ
+- 報告元の座標には、pstackの`principle-separate-before-serializing-shared-state`を適用する
+- 最終の判定には、pstackの`principle-minimize-reader-load`スキルと`unslop`スキルを適用する
 
-## 1. Freeze source coordinates
+## 1.報告元の座標を固定する
 
-Before making a work list or delegating:
+作業の一覧を作る前、または委任する前に、次を行う。
 
-1. Read `source_channel_id` from the trigger.
-2. Require it to equal the configured source channel.
-3. Set `SOURCE_THREAD_TS` to `trigger.thread_ts` when present. Otherwise use `trigger.ts`.
-4. Require a nonempty `SOURCE_THREAD_TS`.
-5. Store `SOURCE_CHANNEL_ID` and `SOURCE_THREAD_TS` as immutable values.
-6. Read the thread and verify that its root has exactly those coordinates.
-7. Fetch a stable source permalink.
+1. トリガーから`source_channel_id`を読む
+2. それが、設定した報告元のチャンネルと等しいことを必須にする
+3. `trigger.thread_ts`があれば、`SOURCE_THREAD_TS`をその値にする。なければ`trigger.ts`を使う。
+4. `SOURCE_THREAD_TS`が空でないことを必須にする
+5. `SOURCE_CHANNEL_ID`と`SOURCE_THREAD_TS`を、変えない値として保存する
+6. スレッドを読み、そのルートがまさにその座標を持つことを検証する
+7. 変わらない、報告元のパーマリンクを取得する
 
-Every later source read and post must use those stored values. Never replace them with a reply timestamp or an operations-thread timestamp.
+以降の、報告元での読み取りと投稿は、すべて保存した値を使う。その値を、返信のタイムスタンプや運用スレッドのタイムスタンプで置き換えない。
 
-## 2. Read the whole report
+## 2.報告全体を読む
 
-Read the root and current replies before deciding.
+判断する前に、ルートメッセージと現在の返信を読む。
 
-Capture:
+次を記録する。
 
-- Reporter wording
-- Product version, app build, environment, and platform when present
-- Expected behavior
-- Observed behavior
-- Frequency and trigger
-- Error text or stack signature
-- Existing issue, commit, or pull request links
-- Any explicit statement that someone is already fixing it
+- 報告者の言葉
+- プロダクトのバージョン、アプリのビルド、環境、プラットフォーム(書いてあれば)
+- 期待する振る舞い
+- 観察した振る舞い
+- 頻度ときっかけ
+- エラーの文言か、スタックのシグネチャ
+- 既存のissue、コミット、プルリクエストへのリンク
+- 誰かがすでに直しているという明示的な発言
 
-Inspect every relevant attachment.
+関係する添付ファイルを、すべて調べる。
 
-- Read screenshots at full useful resolution.
-- Review video for the state transition that separates correct and broken behavior.
-- Read logs, traces, and crash text for concrete signatures.
-- If media needs specialist review, use a read-only media worker and ask a narrow question. The worker returns findings only.
-- If an attachment cannot be read, say so in the verdict. Do not invent what it shows.
+- スクリーンショットは、役に立つ最大の解像度で読む
+- 動画では、正しい振る舞いと壊れた振る舞いを分ける状態の遷移を確かめる
+- ログ、トレース、クラッシュの文言から、具体的なシグネチャを読み取る
+- メディアに専門的な確認が必要なら、読み取り専用のメディアのワーカーを使い、絞った質問をする。ワーカーは発見したことだけを返す。
+- 読めない添付ファイルがあれば、判定にそう書く。何が写っているかをでっち上げない。
 
-Use evidence already in the thread before asking the reporter for more.
+報告者に追加を求める前に、すでにスレッドにある証拠を使う。
 
-## 3. Trace cause before routing
+## 3.振り分ける前に原因を追跡する
 
-Do a bounded source and history pass before choosing an owner or destination. Trace the path from the reported action to the observed result. Use pstack's `why` skill when the report looks like a regression or touches defensive code.
+オーナーや振り分け先を選ぶ前に、範囲を絞って、ソースコードと履歴をひと通り調べる。報告にある操作から、観察した結果までの経路を追う。報告がリグレッションに見える場合や、防御的なコードに関わる場合は、pstackの`why`スキルを使う。
 
-1. Identify the likely code path from the reported action to the observed result.
-2. Check whether the visible symptom belongs to that code path or a dependency below it.
-3. Check recent changes when the report looks like a regression.
-4. Check whether a merged commit or open pull request already addresses the same symptom.
-5. Separate confirmed facts from hypotheses.
+1. 報告にある操作から観察した結果までの、ありそうなコードの経路を特定する
+2. 目に見える症状が、そのコードの経路のものか、その下の依存先のものかを確かめる
+3. 報告がリグレッションに見える場合は、最近の変更を確かめる
+4. マージしたコミットか、開いているプルリクエストが、すでに同じ症状に対処しているかを確かめる
+5. 確かめた事実と仮説を分ける
 
-This pass does not need a complete root cause. It must be strong enough to avoid routing a visible symptom to the wrong owner.
+この調査では、完全な根本原因までは要らない。目に見える症状を誤ったオーナーに振り分けずに済む程度には、確かなものにする。
 
-If the repository cannot be read, do not guess a code owner. Continue with a conservative classification and say that cause tracing was unavailable.
+リポジトリを読めない場合は、コードのオーナーを推測しない。控えめな分類で続け、原因の追跡ができなかったことを書く。
 
-## 4. Classify
+## 4.分類する
 
-Choose one category.
+カテゴリーを1つ選ぶ。
 
-### Bug
+### バグ
 
-Something violates intended behavior. Examples include wrong output, broken state, an error, a crash, a hang, a silent no-op, or a regression.
+何かが、意図した振る舞いに反している。誤った出力、壊れた状態、エラー、クラッシュ、ハング、何もせずに黙って終わること、リグレッションなどが当たる。
 
-### Performance
+### 性能
 
-The report describes measurable slowness, excess memory, battery drain, jank, or another resource problem. Treat it as a bug, but preserve measurements and profiles.
+報告が、測れる遅さ、過剰なメモリ、バッテリーの消耗、カクつき、そのほかの資源の問題を述べている。バグとして扱うが、測定値とプロファイルは残す。
 
-### Feature request
+### 機能の要望
 
-The current behavior appears intentional and the reporter wants a different behavior or affordance.
+今の振る舞いは意図したものに見え、報告者は別の振る舞いや操作の手段を求めている。
 
-### Question or feedback
+### 質問かフィードバック
 
-The report asks how something works, expresses a preference without a concrete defect, or gives general feedback.
+報告が、何かの仕組みを尋ねているか、具体的な欠陥なしに好みを述べているか、一般的なフィードバックをしている。
 
-### Reroute
+### 振り直し
 
-Cause tracing shows that another configured destination owns the issue.
+原因の追跡から、設定した別の振り分け先がその問題を受け持つとわかった。
 
-When the bug versus feature line is unclear, do not file. The one verdict may ask one focused question and use the `other` marker.
+バグか機能の要望かの線引きがはっきりしない場合は、issueを作らない。1つの判定で、焦点を絞った質問を1つして、`other`の目印を使ってよい。
 
-## 5. Apply configured routing
+## 5.設定した振り分けを適用する
 
-Read the optional routing map from `routing.map_path`.
+`routing.map_path`から、任意の振り分けのマップを読む。
 
-- Match on confirmed product area, code path, or error signature.
-- A visible symptom alone is not enough when cause tracing points elsewhere.
-- If no route matches, say the owner is unclear. Do not guess.
-- Do not cross-post. Tell the reporter where to take the issue in the source thread.
+- 確かめたプロダクトの領域、コードの経路、エラーのシグネチャで一致させる
+- 原因の追跡がほかを指している場合、目に見える症状だけでは足りない
+- 一致する振り分け先がなければ、オーナーがはっきりしないと書く。推測しない。
+- ほかのチャンネルに投稿しない。問題をどこへ持っていけばよいかを、報告元のスレッドで報告者に伝える。
 
-Owner pings are off by default. A ping is allowed only when all of these hold:
+オーナーへのメンションは、既定でオフである。メンションしてよいのは、次のすべてが成り立つ場合だけである。
 
-1. The routing map explicitly names the owner.
-2. The config allows that ping type.
-3. The item is a feature request that needs owner input, or recent history identifies a likely regression author with strong evidence.
-4. The owner is not a broad on-call group.
+1. 振り分けのマップが、そのオーナーを明示している
+2. 設定が、その種類のメンションを許可している
+3. その項目がオーナーの意見を要する機能の要望であるか、最近の履歴が強い証拠とともに、リグレッションを入れたと思われる人を特定している
+4. オーナーが、広いオンコールのグループではない
 
-No other case gets a ping.
+ほかの場合はメンションしない。
 
-## 6. Use the issue-tracker adapter
+## 6.アダプター経由でissueトラッカーを使う
 
-The tracker is an adapter, not a required vendor. A Linear adapter is one valid example. A GitHub Issues adapter or another tracker may implement the same contract.
+トラッカーはアダプターであり、特定のベンダーを必須にしない。Linearのアダプターは正当な例の1つである。GitHub Issuesのアダプターやほかのトラッカーが、同じ取り決めを実装してもよい。
 
-The configured adapter must provide:
+設定したアダプターは、次の操作を提供する必要がある。
 
-- Search issues by text, state, label, source URL, and date range
-- Read one issue and its links
-- Create an issue with title, body, status, labels, and source URL
-- Update an existing issue without replacing unrelated fields
-- Add a source link and recurrence note
-- Cancel, close, or delete an issue created by this run if the Slack handoff fails
+- 文字列、状態、ラベル、報告元のURL、日付の範囲でissueを検索する
+- 1件のissueと、そのリンクを読む
+- タイトル、本文、ステータス、ラベル、報告元のURLを指定してissueを作る
+- 関係のないフィールドを置き換えずに、既存のissueを更新する
+- 報告元のリンクと、再発のメモを足す
+- Slackへの引き継ぎが失敗した場合に、この実行が作ったissueをキャンセルするか、閉じるか、削除する
 
-If a required operation is unavailable, fail closed for that write.
+必要な操作が使えない場合は、安全側に倒し、その書き込みをしない。
 
-Resolve configured team, project, status, and labels at runtime. Do not invent IDs, create labels, assign owners, or set priority unless the config explicitly requires it.
+設定したチーム、プロジェクト、ステータス、ラベルは、実行時に解決する。設定が明示的に求めない限り、IDをでっち上げたり、ラベルを作ったり、オーナーを割り当てたり、優先度を設定したりしない。
 
-## 7. Dedupe
+## 7.重複を確かめる
 
-Always check whether this source permalink is already linked to a tracker issue or a prior triage reply. If so, do not post or create a duplicate.
+この報告元のパーマリンクが、すでにトラッカーのissueか、前のトリアージの返信に結び付いていないかを、必ず確かめる。結び付いていれば、投稿も、重複したissueの作成もしない。
 
-For bugs and performance reports, search the tracker using:
+バグと性能の報告では、次を使ってトラッカーを検索する。
 
-- Exact error or crash signature
-- Product area
-- Trigger
-- Symptom
-- Version or date window
-- Suspected regression commit
-- Source permalink
+- エラーかクラッシュの正確なシグネチャ
+- プロダクトの領域
+- きっかけ
+- 症状
+- バージョンか、日付の範囲
+- リグレッションを入れた疑いのあるコミット
+- 報告元のパーマリンク
 
-Choose one outcome:
+結果を1つ選ぶ。
 
-- Confident duplicate: same signature, or the same area, trigger, and symptom, or a confirmed shared cause.
-- Possibly related: a shared cause is plausible but not proven.
-- Weak resemblance: similarity is superficial.
-- No match.
+- 確信できる重複: シグネチャが同じか、領域、きっかけ、症状が同じか、原因の共有を確かめた
+- 関連の可能性あり: 原因を共有することはありそうだが、証明していない
+- 弱い類似: 似ているのは表面だけである
+- 一致なし
 
-For a confident duplicate, update the existing issue with the source permalink and one short recurrence note. Do not reopen, relabel, or reassign it unless the config says to.
+確信できる重複では、既存のissueを、報告元のパーマリンクと、再発の短いメモ1つで更新する。設定が指示しない限り、issueを開き直したり、ラベルを付け替えたり、割り当て直したりしない。
 
-For a possible match, link it in the verdict as uncertain and create nothing.
+関連の可能性がある場合は、判定の中で不確かなものとしてリンクし、何も作らない。
 
-A long-closed issue is a regression lead, not automatically a live duplicate.
+ずっと前に閉じたissueは、リグレッションの手がかりであり、そのまま今も有効な重複になるわけではない。
 
-## 8. Decide whether to create
+## 8.作るかどうかを決める
 
-Create only when all of these are true:
+次のすべてが真の場合だけ作る。
 
-1. The classification is bug or performance.
-2. The behavior is clearly broken.
-3. The issue is still live or not known to be fixed.
-4. Dedupe found no confident or plausible live match.
-5. The source parent and permalink passed preflight.
-6. The tracker target fields resolved.
-7. The adapter can compensate if the verdict post fails.
+1. 分類がバグか性能である
+2. 振る舞いが明らかに壊れている
+3. 問題がまだ起きているか、直ったとわかっていない
+4. 重複の確認で、確信できる一致も、今も有効なありそうな一致も見つからなかった
+5. 報告元の親メッセージとパーマリンクが、事前確認を通った
+6. トラッカーの対象のフィールドを解決できた
+7. 判定の投稿が失敗した場合に、アダプターが埋め合わせのアクションをできる
 
-Never create for a feature request, question, feedback item, reroute, possible duplicate, confident duplicate, or already-fixed issue.
+機能の要望、質問、フィードバック、振り直し、重複の可能性があるもの、確信できる重複、すでに直った問題では、issueを作らない。
 
-The new issue must be self-contained:
+新しいissueは、それだけで理解できるように、次を含める。
 
-- Plain title that names the area and symptom
-- Reporter quote
-- Expected and observed behavior
-- Version and environment, or `unknown`
-- Trigger and frequency
-- Source thread permalink
-- Short cause-tracing findings with hypotheses labeled as hypotheses
-- Inline screenshot or representative video frame when supported
-- Links to remaining artifacts
-- Configured intake status and labels
+- 領域と症状を示す、平易なタイトル
+- 報告者の言葉の引用
+- 期待する振る舞いと、観察した振る舞い
+- バージョンと環境、または`unknown`
+- きっかけと頻度
+- 報告元のスレッドのパーマリンク
+- 原因の追跡で発見したことの短いまとめ(仮説には仮説と明記する)
+- 対応していれば、本文に埋め込んだスクリーンショットか、動画の代表的なフレーム
+- 残りの成果物へのリンク
+- 設定した受付のステータスとラベル
 
-Do not put a guessed root cause in the title.
+推測した根本原因を、タイトルに書かない。
 
-## 9. Post one verdict
+## 9.判定を1つ投稿する
 
-Run a fresh source-parent preflight. Then post exactly one reply with `channel=SOURCE_CHANNEL_ID` and `thread_ts=SOURCE_THREAD_TS`.
+報告元の親メッセージの事前確認を、改めて実行する。それから、`channel=SOURCE_CHANNEL_ID`と`thread_ts=SOURCE_THREAD_TS`を指定して、返信をちょうど1つ投稿する。
 
-Never call a source-channel posting action without a nonempty `thread_ts`.
+空でない`thread_ts`なしに、報告元のチャンネルへの投稿のアクションを呼び出さない。
 
-Keep the reply short:
+返信は短くする。
 
-- Lead with the outcome.
-- Link the existing or new tracker issue when there is one.
-- Mention a reroute or one missing fact when needed.
-- Include at most one allowed owner ping.
-- End with exactly one marker line.
+- 結果から書き始める
+- 既存か新しいトラッカーのissueがあれば、リンクする
+- 必要なら、振り直しか、欠けている事実を1つ書く
+- 条件を満たすオーナーへのメンションを、多くても1つだけ含める
+- 最後を、ちょうど1行の目印の行で終える
 
-Marker contract:
+目印の取り決めは次のとおりである。
 
 ```text
 [benny:bug]
@@ -221,20 +221,20 @@ Marker contract:
 [benny:other]
 ```
 
-Use only the configured marker strings. The repro automation trusts the marker only when it comes from the configured triage identity in this source thread.
+設定した目印の文字列だけを使う。再現のオートメーションは、この報告元のスレッドで、設定したトリアージのアカウントが投稿した目印だけを信頼する。
 
-After posting, read the same source thread and verify the verdict appears under `SOURCE_THREAD_TS`. If it does not, never retry at the root.
+投稿した後で、同じ報告元のスレッドを読み、判定が`SOURCE_THREAD_TS`の下に現れていることを検証する。現れていなくても、ルートで再試行しない。
 
-If this run created a tracker issue and the verdict did not land, use the adapter's compensation action. Verify that the issue is canceled, closed, or deleted. If compensation cannot be verified, report the failure only in the automation run output.
+この実行がトラッカーのissueを作り、判定が届かなかった場合は、アダプターの埋め合わせのアクションを使う。issueをキャンセルしたか、閉じたか、削除したかを検証する。埋め合わせを検証できない場合は、その失敗を、オートメーションの実行の出力だけで報告する。
 
-## 10. Watch one follow-up window
+## 10.フォローアップの時間枠を1回だけ見張る
 
-Watch the source thread for the configured follow-up window, then stop.
+設定したフォローアップの時間枠のあいだ、報告元のスレッドを見張り、その後で止まる。
 
-- Answer only a direct question to the triage identity.
-- Apply a concrete correction to the tracker issue when safe.
-- Do not emit a second marker in the same run.
-- Stay out of human coordination and side chatter.
-- Stop early if someone asks the automation to stop.
+- トリアージのアカウントへの直接の質問にだけ答える
+- 安全なら、具体的な訂正をトラッカーのissueに反映する
+- 同じ実行で、2つ目の目印を出さない
+- 人間どうしの調整や雑談に加わらない
+- 誰かがオートメーションに止まるよう頼んだら、早めに止まる
 
-Do not extend the window more than once. A new report should start a new run.
+時間枠は、多くても1回しか延ばさない。新しい報告では、新しい実行を始める。

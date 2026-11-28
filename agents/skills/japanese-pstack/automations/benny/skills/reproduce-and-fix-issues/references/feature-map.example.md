@@ -1,205 +1,205 @@
-# Feature-map example
+# 機能マップの例
 
-Map every user-facing feature Benny may reproduce. Read the relevant section before driving the app. Keep this map at the user point of view. Discover internals and current code paths at runtime instead of freezing them here.
+Bennyが再現する可能性のある、ユーザーから見えるすべての機能をマップにする。アプリを操作する前に、該当する節を読む。このマップは、ユーザーの視点で書く。内部の仕組みや今のコードの経路は、ここに固定せずに、実行時に見つける。
 
-Copy this file outside `.cursor/automations/benny/`, for example to `.cursor/benny/feature-map.md`, and set `control.feature_map_path` to the copy. Pack refreshes must not overwrite it.
+このファイルを`.cursor/automations/benny/`の外(たとえば`.cursor/benny/feature-map.md`)に写し、`control.feature_map_path`をその写しに設定する。パックを更新しても、この写しを上書きしてはならない。
 
-## Per-feature template
+## 機能ごとのひな形
 
 ### `<feature name>`
 
 `<one-line user-visible purpose>`
 
-#### How a user gets there
+#### ユーザーがそこへ行く方法
 
-- Click path: `<screen> -> <menu, tab, or panel> -> <control>`
-- Keyboard shortcut: `<shortcut or none>`
+- クリックの経路: `<screen> -> <menu, tab, or panel> -> <control>`
+- キーボードショートカット: `<shortcut or none>`
 
-#### How the control adapter drives it
+#### コントロールアダプターでの操作の仕方
 
-- `<adapter action>` with `<inputs>` should `<visible result>`.
-- Reset: `<how the adapter returns to a fresh state>`.
+- `<adapter action>`を`<inputs>`で実行すると、`<visible result>`になるはずである
+- リセット: `<how the adapter returns to a fresh state>`
 
-#### Stable selectors
+#### 安定したセレクター
 
 - `<role and accessible name>`
 - `<ARIA relationship>`
 - `<data-component or purpose-named data attribute>`
 
-Never use generated CSS or StyleX classes, dynamic hashes, child indexes, or brittle DOM position.
+生成されたCSSやStyleXのクラス、動的なハッシュ、子の番号、壊れやすいDOMの位置は決して使わない。
 
-#### States to exercise
+#### 試す状態
 
-- Default, hover, focus-visible, active, disabled
-- Loading, empty, error
-- Selected, open, expanded
+- 既定、ホバー、focus-visible、アクティブ、無効
+- 読み込み中、空、エラー
+- 選択中、開いた状態、展開した状態
 - `<relevant feature-specific variants>`
 
-Mark states that do not apply.
+当てはまらない状態には、印を付ける。
 
-#### Preconditions and setup
+#### 前提とセットアップ
 
-- Auth: `<account state>`
-- Data: `<fixture>`
-- Permissions: `<role>`
-- Flags: `<flag or none>`
-- Services: `<required availability>`
+- 認証: `<account state>`
+- データ: `<fixture>`
+- 権限: `<role>`
+- フラグ: `<flag or none>`
+- サービス: `<required availability>`
 
-#### Evidence and cross-check
+#### 証拠と照合
 
-- Screenshot: `<app identity, feature, and discriminating state>`
-- Video: `<entry path, interaction, and final state>`
-- Cross-check: `<read-only state or value that confirms the UI>`
+- スクリーンショット: `<app identity, feature, and discriminating state>`
+- 動画: `<entry path, interaction, and final state>`
+- 照合: `<read-only state or value that confirms the UI>`
 
-#### Gotchas
+#### 落とし穴
 
 - `<known dead end or wrong surface>`
 - `<safe environment translation>`
 
-## Fictional example
+## 架空の例
 
-These features belong to a fictional task app. They are examples, not required Benny features.
+これらの機能は、架空のタスク管理アプリのものである。例であり、Bennyに必須の機能ではない。
 
-### Sign in
+### サインイン
 
-Lets a user enter the task app.
+ユーザーがタスク管理アプリに入れるようにする。
 
-#### How a user gets there
+#### ユーザーがそこへ行く方法
 
-- Open the app and choose `Sign in`. No shortcut.
+- アプリを開き、`Sign in`を選ぶ。ショートカットはない。
 
-#### How the control adapter drives it
+#### コントロールアダプターでの操作の仕方
 
-- `open_app`, `click Sign in`, `fill credentials`, and `click Continue` should open the item list.
-- Reset by signing out and clearing the disposable session.
+- `open_app`、`click Sign in`、`fill credentials`、`click Continue`で、アイテムの一覧が開くはずである
+- サインアウトし、使い捨てのセッションを消してリセットする
 
-#### Stable selectors
+#### 安定したセレクター
 
-- Button `Sign in`, textboxes `Email` and `Password`, `data-component="sign-in-form"`
+- ボタン`Sign in`、テキストボックス`Email`と`Password`、`data-component="sign-in-form"`
 
-#### States to exercise
+#### 試す状態
 
-- Default, focus-visible, submitting, disabled, loading, error
+- 既定、focus-visible、送信中、無効、読み込み中、エラー
 
-#### Preconditions and setup
+#### 前提とセットアップ
 
-- Disposable account and available authentication service
+- 使い捨てのアカウントと、使える認証のサービス
 
-#### Evidence and cross-check
+#### 証拠と照合
 
-- Record landing page through item list. Check read-only session state.
+- ランディングページからアイテムの一覧までを録画する。読み取りだけで、セッションの状態を確かめる。
 
-#### Gotchas
+#### 落とし穴
 
-- A marketing page is the wrong surface. A missing auth service is a block.
+- マーケティングのページは、違う画面である。認証のサービスがないのは、ブロックである。
 
-### Item list and detail
+### アイテムの一覧と詳細
 
-Lets a user browse items and open one.
+ユーザーがアイテムを見て回り、1つを開けるようにする。
 
-#### How a user gets there
+#### ユーザーがそこへ行く方法
 
-- Open the `Items` tab, then choose a row.
+- `Items`タブを開き、それから行を1つ選ぶ
 
-#### How the control adapter drives it
+#### コントロールアダプターでの操作の仕方
 
-- `select_tab Items` and `click <fixture item>` should open its detail.
-- Reset by closing the detail and clearing selection.
+- `select_tab Items`と`click <fixture item>`で、その詳細が開くはずである
+- 詳細を閉じ、選択を解除してリセットする
 
-#### Stable selectors
+#### 安定したセレクター
 
-- Tab and list named `Items`, fixture-named row, `data-component="item-detail"`
+- `Items`という名前のタブと一覧、フィクスチャの名前が付いた行、`data-component="item-detail"`
 
-#### States to exercise
+#### 試す状態
 
-- Loading, empty, error, selected, open, expanded
+- 読み込み中、空、エラー、選択中、開いた状態、展開した状態
 
-#### Preconditions and setup
+#### 前提とセットアップ
 
-- Named fixture items, read permission, available item service
+- 名前の付いたフィクスチャのアイテム、読み取りの権限、使えるアイテムのサービス
 
-#### Evidence and cross-check
+#### 証拠と照合
 
-- Show selection and matching detail title. Check selected-item ID.
+- 選択と、それに合う詳細のタイトルを映す。選択したアイテムのIDを確かめる。
 
-#### Gotchas
+#### 落とし穴
 
-- Search results may look similar but use a different path.
+- 検索結果は似て見えることがあるが、別の経路を使う
 
-### Item editor
+### アイテムのエディター
 
-Lets a user create or edit an item.
+ユーザーがアイテムを作成または編集できるようにする。
 
-#### How a user gets there
+#### ユーザーがそこへ行く方法
 
-- Choose `Edit` from detail or `New item` from the list.
+- 詳細から`Edit`を、または一覧から`New item`を選ぶ
 
-#### How the control adapter drives it
+#### コントロールアダプターでの操作の仕方
 
-- `click Edit`, `fill <field>`, and `click Save` should update detail.
-- Reset by restoring the fixture.
+- `click Edit`、`fill <field>`、`click Save`で、詳細が新しい内容になるはずである
+- フィクスチャを元に戻してリセットする
 
-#### Stable selectors
+#### 安定したセレクター
 
-- Buttons `Edit`, `New item`, `Save`, form `Item editor`, label-linked fields
+- ボタン`Edit`、`New item`、`Save`、フォーム`Item editor`、ラベルと結び付いたフィールド
 
-#### States to exercise
+#### 試す状態
 
-- Default, focus-visible, dirty, validating, disabled, saving, error, success
+- 既定、focus-visible、未保存の変更あり、検証中、無効、保存中、エラー、成功
 
-#### Preconditions and setup
+#### 前提とセットアップ
 
-- Editable fixture, write permission, available save service
+- 編集できるフィクスチャ、書き込みの権限、使える保存のサービス
 
-#### Evidence and cross-check
+#### 証拠と照合
 
-- Show field change through updated detail. Check the stored item value read-only.
+- フィールドの変更から、更新後の詳細までを映す。保存済みのアイテムの値を、読み取りだけで確かめる。
 
-#### Gotchas
+#### 落とし穴
 
-- Do not inject form state. A read-only detail field is not the editor.
+- フォームの状態を注入しない。読み取り専用の詳細のフィールドは、エディターではない。
 
-### Settings
+### 設定
 
-Lets a user change personal preferences.
+ユーザーが個人の好みの設定を変えられるようにする。
 
-#### How a user gets there
+#### ユーザーがそこへ行く方法
 
-- Open the profile menu, then choose `Settings`.
+- プロフィールのメニューを開き、それから`Settings`を選ぶ
 
-#### How the control adapter drives it
+#### コントロールアダプターでの操作の仕方
 
-- `open_menu Profile`, `click Settings`, and `toggle <preference>` should update the control.
-- Reset by restoring the starting preference.
+- `open_menu Profile`、`click Settings`、`toggle <preference>`で、コントロールの表示が変わるはずである
+- 最初の設定に戻してリセットする
 
-#### Stable selectors
+#### 安定したセレクター
 
-- Button `Profile`, menu item `Settings`, region `Settings`, purpose-named preference attribute
+- ボタン`Profile`、メニューの項目`Settings`、領域`Settings`、目的を表す名前の設定の属性
 
-#### States to exercise
+#### 試す状態
 
-- Closed, open, selected, focus-visible, disabled, loading, error
+- 閉じた状態、開いた状態、選択中、focus-visible、無効、読み込み中、エラー
 
-#### Preconditions and setup
+#### 前提とセットアップ
 
-- Signed-in test account, known preferences, available preference service
+- サインインしたテスト用のアカウント、わかっている設定、使える設定のサービス
 
-#### Evidence and cross-check
+#### 証拠と照合
 
-- Show the menu path and final control state. Check the preference value read-only.
+- メニューの経路と、最後のコントロールの状態を映す。読み取りだけで、設定の値を確かめる。
 
-#### Gotchas
+#### 落とし穴
 
-- Operating-system settings are a different surface.
+- オペレーティングシステムの設定は、別の画面である
 
-## Completeness checklist
+## 完全さのチェックリスト
 
-- Every reproducible user-facing feature has a section.
-- Every section names a user path, adapter actions, and reset.
-- Selectors use roles, names, ARIA, stable component markers, or purpose-named attributes.
-- No selector uses generated classes or DOM position.
-- Relevant interaction, loading, empty, error, selected, and expanded states are covered.
-- Auth, fixtures, permissions, flags, and services are explicit.
-- Screenshot, video, and underlying cross-check requirements are explicit.
-- Wrong surfaces, dead ends, and safe environment translations are listed.
-- Implementation details remain runtime discoveries.
+- 再現できる、ユーザーから見える機能には、すべて節がある
+- どの節も、ユーザーの経路、アダプターのアクション、リセットを挙げている
+- セレクターは、ロール、名前、ARIA、安定したコンポーネントの目印、目的を表す名前の属性を使っている
+- 生成されたクラスやDOMの位置を使うセレクターはない
+- 該当する操作、読み込み中、空、エラー、選択中、展開した状態を扱っている
+- 認証、フィクスチャ、権限、フラグ、サービスを明示している
+- スクリーンショット、動画、根本にある状態の照合の要件を明示している
+- 違う画面、行き止まり、安全な環境の読み替えを挙げている
+- 実装の詳細は、実行時に見つけるものとして残している

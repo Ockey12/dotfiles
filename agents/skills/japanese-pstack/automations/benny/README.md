@@ -1,14 +1,14 @@
 # benny
 
-benny gives you two cursor automations for slack issue reports. one triages each report. the other reproduces confirmed bugs and may prepare a small draft fix.
+bennyは、Slackの不具合報告のための、2つのCursorのオートメーションを提供する。1つは、報告を1件ずつトリアージする。もう1つは、確認したバグを再現し、小さなドラフトの修正を用意することもある。
 
-the files in this directory are dormant setup and automation sources. they do not appear as slash skills.
+このディレクトリのファイルは、休眠中の、セットアップとオートメーションの元になるファイルである。スラッシュスキルとしては現れない。
 
-## set it up
+## セットアップする
 
-1. point cursor at [`FOR_AGENTS.md`](./FOR_AGENTS.md) and name the target repository.
-2. let setup merge this whole directory into the target at `.cursor/automations/benny/`. it must preserve destination-only files and review conflicts instead of overwriting local edits.
-3. let setup enable pstack in the target repository's `.cursor/settings.json` for shared dependencies:
+1. Cursorに[`FOR_AGENTS.md`](./FOR_AGENTS.md)を示し、対象のリポジトリの名前を伝える
+2. セットアップに、このディレクトリ全体を、対象のリポジトリの`.cursor/automations/benny/`へマージさせる。セットアップは、移し先にだけあるファイルを残し、ローカルの編集を上書きせずに競合をレビューしなければならない。
+3. セットアップに、共有の依存のために、対象のリポジトリの`.cursor/settings.json`でpstackを有効にさせる
 
 ```json
 {
@@ -18,6 +18,6 @@ the files in this directory are dormant setup and automation sources. they do no
 }
 ```
 
-4. keep user-owned configuration outside the copied pack, for example in `.cursor/benny/`. adapt [`configuration.example.yaml`](./templates/configuration.example.yaml) and [`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md).
-5. commit `.cursor/settings.json`, `.cursor/automations/benny/`, and any secret-free configuration before enabling either automation.
-6. review each new automation draft or update existing automations in their editors. then send a harmless test report and verify every source-channel post stays in the original thread.
+4. ユーザーが持つ設定は、写したパックの外(たとえば`.cursor/benny/`)に置く。[`configuration.example.yaml`](./templates/configuration.example.yaml)と[`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md)を手直しして使う。
+5. どちらかのオートメーションを有効にする前に、`.cursor/settings.json`、`.cursor/automations/benny/`、シークレットを含まない設定をコミットする
+6. 新しいオートメーションの下書きをそれぞれレビューするか、既存のオートメーションをそれぞれのエディターで更新する。それから害のないテストの報告を送り、報告元のチャンネルへの投稿がすべて元のスレッドの中にとどまることを確かめる。

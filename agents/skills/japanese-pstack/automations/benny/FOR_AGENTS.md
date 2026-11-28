@@ -1,70 +1,70 @@
-# benny automation intent
+# bennyのオートメーションの意図
 
-## what i want to automate
+## 自動化したいこと
 
-i want two cursor automations that work together in one slack issue channel.
+1つのSlackの不具合報告のチャンネルで、連携して動く2つのCursorのオートメーションがほしい。
 
-### automation 1: triage issue reports
+### オートメーション1: 不具合報告をトリアージする
 
-- trigger: when someone posts a new top-level report in my configured source slack channel, i want this automation to start on that report and keep its original thread coordinates.
-- behavior: i want it to read the thread and attachments, classify the report as a bug or performance issue, feature request, question or feedback, or reroute, and trace the likely owning layer before routing.
-- tracker: i want it to search my configured tracker for duplicates, update a confident duplicate, and create a ticket only for a clear net-new bug.
-- tools: i want slack thread read and reply access, my configured tracker integration, and my optional routing map.
-- outcome: i want exactly one reply in the source thread with a short verdict and `[benny:bug]`, `[benny:performance]`, or `[benny:other]`. a bug or performance marker may include the tracker url.
-- boundary: i never want this automation to post a root message in the source channel.
+- トリガー: 設定した報告元のSlackチャンネルに、誰かが新しいトップレベルの報告を投稿したら、このオートメーションをその報告で開始し、元のスレッドの座標を保ちたい
+- 振る舞い: スレッドと添付ファイルを読み、報告を、バグか性能の問題、機能の要望、質問かフィードバック、振り直しのどれかに分類し、振り分ける前に、担当していそうな層をたどってほしい
+- トラッカー: 設定したトラッカーで重複を探し、確信できる重複なら更新し、明らかに新しいバグのときだけチケットを作ってほしい
+- ツール: Slackのスレッドを読んで返信する権限、設定したトラッカーの連携、任意の振り分けのマップがほしい
+- 結果: 報告元のスレッドに、短い判定と、`[benny:bug]`、`[benny:performance]`、`[benny:other]`のどれかを付けた返信を、ちょうど1件だけ投稿してほしい。バグか性能の目印には、トラッカーのURLを含めてもよい。
+- 境界: このオートメーションには、報告元のチャンネルにルートメッセージを決して投稿させたくない
 
-### automation 2: reproduce and fix confirmed bugs
+### オートメーション2: 確認したバグを再現して直す
 
-- trigger: i want this automation to start from the same new top-level report, or another supported trigger chosen during setup, then wait for the trusted triage marker in the original thread.
-- gates: i want it to stop when someone clearly owns the fix. if an existing pull request or merged commit may fix the report, i want verification instead of a competing change.
-- behavior: i want it to use my configured control adapter and feature map, reproduce the exact symptom twice through the real ui, and capture screenshots, video, and a read-only state cross-check.
-- fix: i want it to verify existing pull requests without authoring over them. after a confirmed repro, it may attempt one bounded root-cause fix, use tdd when the test is cheap, smoke the blast radius, and open a draft pull request only when before-and-after proof passes.
-- tools: i want slack thread read and reply access, repository and history access, draft pull request creation, my configured tracker, and my control adapter.
-- outcome: i want evidence and a verified result in the source or optional operations threads, plus an optional draft pull request. updates should be concise.
-- boundary: i never want this automation to post a root message in the source channel.
+- トリガー: このオートメーションは、同じ新しいトップレベルの報告か、セットアップで選んだ、ほかの対応しているトリガーから開始し、元のスレッドに信頼できるトリアージの目印が付くのを待ってほしい
+- ゲート: 誰かが修正を明らかに受け持っているときは、止まってほしい。既存のプルリクエストかマージ済みのコミットが報告を直しているかもしれないときは、競合する変更ではなく検証をしてほしい。
+- 振る舞い: 設定したコントロールアダプターと機能マップを使い、実際のUIで症状そのものを2回再現し、スクリーンショット、動画、読み取りだけの状態の照合を撮ってほしい
+- 修正: 既存のプルリクエストは、上書きして書かずに検証してほしい。再現を確認した後なら、範囲を限った根本原因の修正を1回試し、テストを安く書けるときはTDDで進め、影響範囲をスモークテストし、修正前と修正後の証明が通ったときだけドラフトのプルリクエストを開いてよい。
+- ツール: Slackのスレッドを読んで返信する権限、リポジトリと履歴を読む権限、ドラフトのプルリクエストを作る権限、設定したトラッカー、コントロールアダプターがほしい
+- 結果: 報告元のスレッドか任意の運用スレッドに、証拠と検証した結果を残し、加えて任意でドラフトのプルリクエストを出してほしい。更新は簡潔にしてほしい。
+- 境界: このオートメーションには、報告元のチャンネルにルートメッセージを決して投稿させたくない
 
-### shared rules
+### 共通のルール
 
-- i want the source channel and root thread coordinates to stay immutable for the whole run.
-- i treat utility and debug bots as evidence, not delegation or fix ownership.
-- i allow subagents to help, but they cannot post to slack or receive slack credentials.
-- i want this entire pack committed at `.cursor/automations/benny/` in the target repository. its `SKILL.md` files are direct automation instructions, not registered plugin skills.
-- i want pstack enabled through the target repository's committed `.cursor/settings.json` only for shared dependencies such as `why`, `tdd`, `unslop`, and the required principle skills.
-- i want each live automation prompt to read its committed operational file directly. i do not want plugin cache paths, copied excerpts, or slash-skill discovery.
-- i keep user-owned configuration, feature maps, routing maps, and secrets outside `.cursor/automations/benny/` so pack refreshes cannot overwrite them.
-- i want both automations to fail closed when channel coordinates, tracker access, the control adapter, or the feature map are missing or uncertain.
-- i want draft pull requests only. do not merge or deploy.
+- 報告元のチャンネルと、ルートのスレッドの座標は、実行の間ずっと変えないでほしい
+- ユーティリティやデバッグのbotは、証拠として扱い、委任や修正の受け持ちとは見なさない
+- サブエージェントが手伝うのはよいが、サブエージェントはSlackに投稿できず、Slackの認証情報も受け取れない
+- このパック全体を、対象のリポジトリの`.cursor/automations/benny/`にコミットしてほしい。パックの`SKILL.md`は、オートメーションへの直接の指示であり、登録されたプラグインのスキルではない。
+- pstackは、`why`、`tdd`、`unslop`、必要な原則のスキルのような共有の依存のためだけに、対象のリポジトリにコミットした`.cursor/settings.json`で有効にしてほしい
+- 稼働中のオートメーションのプロンプトには、それぞれ、コミットした実行用のファイルを直接読ませたい。プラグインのキャッシュのパス、写した抜粋、スラッシュスキルの探索は使いたくない。
+- ユーザーが持つ設定、機能マップ、振り分けのマップ、シークレットは、パックの更新が上書きできないように、`.cursor/automations/benny/`の外に置く
+- チャンネルの座標、トラッカーへのアクセス、コントロールアダプター、機能マップのどれかがない、または不確かなときは、両方のオートメーションを安全側に倒して止めたい
+- 作ってよいのは、ドラフトのプルリクエストだけにしたい。マージもデプロイもしない。
 
-### my configuration
+### 自分の設定
 
-- source slack channel: `<channel>`
-- optional operations channel: `<channel or none>`
-- repository and default branch: `<repo>`, `<branch>`
-- tracker: `<type, team, project, labels, intake status>`
-- routing map: `<path or none>`
-- triage identity: `<slack identity>`
-- control skill: `<configured skill or adapter>`
-- feature map: `<committed same-repo path outside the copied pack, or behavior to paraphrase>`
-- models: `<triage, reproduce, code, media review>`
-- status emoji strings: `<seen, reproducing, reproduced, blocked, fixing, failed, pull request opened>`
-- budgets: `<polling, verdict wait, follow-up, repro, rejection, fix>`
-- optional bot token capability: `<none, file download, or editable operations status>`
+- 報告元のSlackチャンネル: `<channel>`
+- 任意の運用チャンネル: `<channel or none>`
+- リポジトリと既定のブランチ: `<repo>`、`<branch>`
+- トラッカー: `<type, team, project, labels, intake status>`
+- 振り分けのマップ: `<path or none>`
+- トリアージのアカウント: `<slack identity>`
+- コントロールスキル: `<configured skill or adapter>`
+- 機能マップ: `<committed same-repo path outside the copied pack, or behavior to paraphrase>`
+- モデル: `<triage, reproduce, code, media review>`
+- ステータスの絵文字の文字列: `<seen, reproducing, reproduced, blocked, fixing, failed, pull request opened>`
+- 予算: `<polling, verdict wait, follow-up, repro, rejection, fix>`
+- 任意のbotトークンでできること: `<none, file download, or editable operations status>`
 
-start from [`configuration.example.yaml`](./templates/configuration.example.yaml) and [`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md). copy and fill them outside this pack, for example under `.cursor/benny/`. keep secret values in a secret manager or environment.
+[`configuration.example.yaml`](./templates/configuration.example.yaml)と[`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md)から始める。この2つは、このパックの外(たとえば`.cursor/benny/`の下)に写して埋める。シークレットの値は、シークレットマネージャーか環境変数に置く。
 
-## for the agent
+## エージェントへ
 
-the human enters setup by pointing cursor at this file. do not look for or invoke a discovered benny slash skill.
+人間は、Cursorにこのファイルを示してセットアップを始める。bennyのスラッシュスキルを探さず、見つかっても呼び出さない。
 
-1. ask which repository will run the automations.
-2. treat the directory containing this `FOR_AGENTS.md` as the source pack.
-3. merge the entire source pack into `<target-repository>/.cursor/automations/benny/`.
-4. preserve every destination-only file. never delete unrelated files or overwrite user-owned configuration, feature maps, or routing maps.
-5. when an existing destination file at a source-managed path differs, review the diff and merge without discarding local edits. if ownership is ambiguous, stop and ask before replacing it.
-6. verify that the copied `FOR_AGENTS.md` and `skills/setup-benny/SKILL.md` exist in the target repository.
-7. read and follow `.cursor/automations/benny/skills/setup-benny/SKILL.md` directly from the target repository.
+1. どのリポジトリでオートメーションを動かすかを聞く
+2. この`FOR_AGENTS.md`があるディレクトリを、元のパックとして扱う
+3. 元のパック全体を、`<target-repository>/.cursor/automations/benny/`にマージする
+4. 移し先にだけあるファイルは、すべて残す。関係のないファイルを削除したり、ユーザーが持つ設定、機能マップ、振り分けのマップを上書きしたりしない。
+5. パックが管理するパスで、移し先の既存のファイルの内容が違うときは、diffをレビューし、ローカルの編集を捨てずにマージする。持ち主がはっきりしないときは、置き換える前に止まって聞く。
+6. 写した`FOR_AGENTS.md`と`skills/setup-benny/SKILL.md`が、対象のリポジトリにあることを確かめる
+7. 対象のリポジトリの`.cursor/automations/benny/skills/setup-benny/SKILL.md`を直接読み、それに従う
 
-i want you to merge this entry into the target repository's `.cursor/settings.json`:
+次の項目を、対象のリポジトリの`.cursor/settings.json`にマージしてほしい。
 
 ```json
 {
@@ -74,16 +74,16 @@ i want you to merge this entry into the target repository's `.cursor/settings.js
 }
 ```
 
-preserve every unrelated setting and plugin. preserve comments and valid jsonc syntax when the existing file uses jsonc.
+関係のない設定とプラグインは、すべて残す。既存のファイルがJSONCを使っているときは、コメントと正しいJSONCの構文を残す。
 
-i want verification from a fresh agent rooted in the target repository. confirm that pstack's `why`, `tdd`, `unslop`, and the principle skills used by benny resolve in project scope. do not count skills loaded from the current session or a user-scoped install.
+対象のリポジトリを起点にした、新しいエージェントで検証してほしい。pstackの`why`、`tdd`、`unslop`と、bennyが使う原則のスキルが、プロジェクトのスコープで解決できることを確かめる。現在のセッションから読み込んだスキルや、ユーザーのスコープにインストールしたスキルは数えない。
 
-if project-scoped plugins are unavailable or any shared dependency does not resolve, stop and explain what failed. do not add `.cursor/automations/benny/skills/` to a plugin manifest or expect its files to appear in the slash-skill list.
+プロジェクトのスコープのプラグインが使えないか、共有の依存のどれかが解決できないときは、止まって、何が失敗したかを説明する。`.cursor/automations/benny/skills/`をプラグインのマニフェストに加えたり、そのファイルがスラッシュスキルの一覧に現れると期待したりしない。
 
-tell me that `.cursor/settings.json`, `.cursor/automations/benny/`, and any referenced secret-free configuration must be committed before either automation is enabled. do not create or update an automation until i explicitly ask.
+どちらかのオートメーションを有効にする前に、`.cursor/settings.json`、`.cursor/automations/benny/`、参照する、シークレットを含まない設定をコミットしなければならないと、私に伝えてほしい。私がはっきり頼むまで、オートメーションを作ったり更新したりしない。
 
-for first-time creation, use built-in `/automate` once for triage and once for repro and fix. complete the draft review, approval, readiness check, and Automations editor handoff for the first automation before starting the second.
+初めて作るときは、組み込みの`/automate`を、トリアージ用に1回、再現と修正用に1回使う。2つ目を始める前に、1つ目のオートメーションについて、下書きのレビュー、承認、準備の確認、Automationsのエディターへの引き継ぎを終える。
 
-paraphrase this intent and the finished configuration into each draft. the triage prompt must read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`. the repro prompt must read and follow `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`. use these repo-relative paths only after `/automate` confirms they are committed in the repository where the automation will run.
+この意図と完成した設定を、それぞれの下書きに言い換えて書く。トリアージのプロンプトには、`.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`を読んで従わせる。再現のプロンプトには、`.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`を読んで従わせる。これらのリポジトリからの相対パスは、オートメーションを動かすリポジトリにコミット済みであることを`/automate`が確かめた後でだけ使う。
 
-for existing automations, do not use `/automate` to inspect or update them. validate the configuration, then use the concise field checklist in the copied setup file so i can edit each automation directly in its editor. do not create duplicates.
+既存のオートメーションについては、`/automate`で調べたり更新したりしない。設定を検証し、それから、写したセットアップのファイルにある簡潔な項目のチェックリストを使って、私がそれぞれのオートメーションをエディターで直接編集できるようにする。重複を作らない。
