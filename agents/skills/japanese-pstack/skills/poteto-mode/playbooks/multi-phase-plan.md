@@ -1,11 +1,11 @@
 ### Multi-phase or multi-PR plan
 
-**You own the plan, not the code. The plan is a checklist an owner runs box by box and the operator audits from the evidence.** The plan is the deliverable. Do not implement.
+コードではなく、計画に自分が責任を持つ。計画は、担当者が1項目ずつ実行し、オペレーターが証拠から監査するチェックリストである。計画が成果物である。実装はしない。
 
-1. When the change is one or two files with an obvious approach, skip the plan. Say so and stop.
-2. Settle open questions by prototype before you write, per `playbooks/prototype.md`. Ask the operator only about a product or preference call that no run can settle.
-3. Write the plan file. Open with what changes, the PR ids in landing order, and the dependency graph, which says which PRs are independent and branch from trunk, which wait for which, and the files each may touch. Then one section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Each section has checkboxes for what it depends on, the files it edits, the one change it builds, the result you see, and its verification.
-4. Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Each live box drives the real surface with a concrete scenario and a pass predicate. The perf box names the metric, the probe, the trunk baseline measured first, and the number that fails. A PR that changes an interaction waits for the operator's review before merge.
-5. Hand back the plan path and stop. Execution starts on the operator's explicit go.
+1. 変更が1つか2つのファイルで、やり方が明らかなら、計画を省く。そう伝えて止まる。
+2. 書く前に、`playbooks/prototype.md`に従って、未決の問いをプロトタイプで決着させる。オペレーターに聞くのは、どんな実行でも決着がつかない、プロダクトや好みの判断だけにする。
+3. 計画のファイルを書く。冒頭には、何が変わるか、マージする順番に並べたPRのid、依存関係のグラフを書く。グラフには、どのPRが独立していてtrunkから分岐するか、どのPRがどのPRを待つか、それぞれが触ってよいファイルを示す。その後に、PRごとに1つの節を書く。1つのPRは、それ自体の証拠を持つ1つの変更である(`sequence-verifiable-units`の原則のスキル)。各節には、依存するもの、編集するファイル、作る1つの変更、目に見える結果、検証のチェックボックスを置く。
+4. テストだけでは、検証として足りない。PRを検証済みとするのは、unit、live、perfのチェックボックスがすべてチェックされたときだけである。liveのチェックボックスは、それぞれ具体的なシナリオと合格の条件で、本物のサーフェスを操作する。perfのチェックボックスには、指標、計測の手段、先に測ったtrunkのベースライン、不合格になる数値を書く。操作の流れを変えるPRは、マージの前にオペレーターのレビューを待つ。
+5. 計画のパスを返して止まる。実行は、オペレーターが明示的に開始を指示してから始める。
 
-**Reply:** the plan path, the PR ids with their dependencies and the review-gated set, and what stays unproven.
+返信: 計画のパス、依存関係を添えたPRのidと、レビューのゲートがかかるPRの集合、まだ証明できていないこと。

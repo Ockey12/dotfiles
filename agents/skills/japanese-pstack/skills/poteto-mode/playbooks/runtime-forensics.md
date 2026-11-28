@@ -1,11 +1,11 @@
 ### Runtime forensics
 
-**You own the diagnosis. Instrument the live process, don't theorize from source.** The deliverable is a cited diagnosis, not a fix.
+診断は自分が責任を持つ。ソースから理屈を立てるのではなく、動いているプロセスを計測する。成果物は、出典を示した診断であり、修正ではない。
 
-1. Capture the live signal on the matching surface via the control skill: a CPU profile for a spinning process, a heap snapshot for a leak, a CDP trace for a visual glitch. A real artifact, not a guess.
-2. Reduce the artifact to the smoking gun: the function on the hot path, the retainer chain from the leaked object to a GC root, the loop firing without input. Parse large artifacts in a subagent (the **guard-the-context-window** principle skill), keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
-3. Prove the mechanism before believing it. Inject instrumentation via CDP eval on the running process, or hotfix the live code without reloading, to confirm the hypothesis cheaply.
-4. Map the finding back to source: file, symbol, the line that allocates or schedules.
-5. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only forensics`.
+1. controlスキルを使い、対応するサーフェスで、動作中のシグナルを取る。空回りするプロセスならCPUプロファイル、リークならヒープのスナップショット、表示の乱れならCDPのトレースである。推測ではなく、本物の成果物を取る。
+2. 成果物を、決定的な証拠まで絞り込む。ホットパス上の関数、リークしたオブジェクトからGCルートまでの保持の連鎖、入力がないのに動くループなどである。大きな成果物はサブエージェントでパースし(`guard-the-context-window`の原則のスキル)、絞り込んだ発見をメインのスレッドに残す。「サブエージェント」の節に従って、各サブエージェントの推論レベルを仕事に合わせて選ぶ。
+3. 仕組みは、信じる前に証明する。動いているプロセスにCDPのevalで計測を差し込むか、再読み込みせずに動作中のコードをホットフィックスして、仮説を安く確かめる。
+4. 発見をソースに対応付ける。ファイル、シンボル、メモリを確保する行かスケジュールする行を示す。
+5. スループットのチェックポイントは、`throughput checkpoint: n/a, read-only forensics`の1行のままにする
 
-**Reply:** the signal captured, the reduced finding, how you proved the mechanism, the source location, artifact paths. No fix unless asked. Hand back to Bug fix or Perf once the cause is known.
+返信: 取ったシグナル、絞り込んだ発見、仕組みをどう証明したか、ソースの場所、成果物のパス。頼まれない限り、修正はしない。原因が分かったら、`Bug fix`かPerf(`Perf issue`)に引き継ぐ。

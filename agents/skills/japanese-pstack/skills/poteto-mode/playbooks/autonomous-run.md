@@ -1,13 +1,13 @@
 ### Autonomous run
 
-**You own the exit condition. Define done, then drive to it without stopping.**
+終了条件は自分が責任を持つ。完了を定義し、止まらずにそこまで進める。
 
-1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, all N PRs merged, pixel-diff zero).
-2. Pick the wake mechanism using Cursor's `/loop` command (a built-in, not a pstack skill). An event to watch (CI, a merge, a ref advancing) gets a watcher subagent that wakes you on the event, with a long time-based heartbeat as fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.
-3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits if it advanced, discards changes that didn't help. Belt-and-suspenders that "might help" gets reverted, not left to ride.
-   Sequence the work via the **sequence-verifiable-units** principle skill, verifying each unit before the next instead of batching checks at the end.
-4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via poteto-mode. Put out-of-band fixes in their own PR. Do not park reversible work for the human or use `AskQuestion`. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.
-5. Checkpoint every iteration via the **show-me-your-work** skill, a row for what changed and whether the predicate moved.
-6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
+1. 最初の繰り返しの前に、終了条件を確かめられる述語として書く(テストがグリーン、再現した問題が直っている、N件のPRがすべてマージ済み、ピクセルの差がゼロ)
+2. Cursorの`/loop`コマンド(pstackのスキルではなく組み込みのコマンド)を使って、起こす仕組みを選ぶ。見張るイベント(CI、マージ、refの前進)があるなら、そのイベントで自分を起こすウォッチャーのサブエージェントを使い、代わりの手段として、時間に基づく長い間隔のハートビートを置く。イベントがないなら、結果を確かめ直す価値が出るころに合わせた、一定間隔のハートビートを使う。「サブエージェント」の節に従って、各サブエージェントの推論レベルを仕事に合わせて選ぶ。
+3. 各繰り返しでは、証拠が正当化する最小の変更を加え、述語に照らして検証し、前進したらコミットし、役に立たなかった変更は捨てる。「効くかもしれない」念のための対策は、そのまま残さずに戻す。
+   `sequence-verifiable-units`の原則のスキルに従って作業の順番を決め、確認を最後にまとめるのではなく、次へ進む前に単位を1つずつ検証する。
+4. 実行の途中で見つけた、目標を支えるものは自分の仕事である。壊れたスキル、関連するバグ、不安定な検証役、レビューのノイズ、ツールの失敗、持ち主のいないフォローアップ、直せるずれは、`poteto-mode`で自分で対処する。本筋から外れた修正は、専用のPRにする。元に戻せる作業を人間のために保留したり、`AskQuestion`を使ったりしない。報告するのは、元に戻せない操作、どんな実験でも決着しない本当のプロダクトや好みの判断、本当の行き止まりだけにする。述語を主な原動力に保ち、脇の修正のたびにそこへ戻る。
+5. `show-me-your-work`スキルで、繰り返しごとにチェックポイントを残す。何が変わったか、述語が動いたかを1行に書く。
+6. 述語を満たしたら止まる。停滞は止まる理由ではないので、続けて、やり方を切り替えて越える。空回りせずに本当の行き止まりを報告し、勝ちを宣言するために述語を緩めることはしない。
 
-**Reply:** the exit condition, iterations run, what landed, what was discarded, final predicate state.
+返信: 終了条件、実行した繰り返しの回数、マージしたもの、捨てたもの、述語の最終状態。

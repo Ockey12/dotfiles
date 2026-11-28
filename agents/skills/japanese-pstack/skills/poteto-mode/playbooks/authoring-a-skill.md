@@ -1,12 +1,12 @@
 ### Authoring or modifying a skill
 
-**You own the skill's voice.**
+スキルの語り口は、自分が責任を持つ。
 
-1. Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).
-2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
-3. Test cases if structural. Skip if subjective.
-4. Run **Opening a PR**.
+1. `create-skill`スキル(`SKILL.md`ファイルを書くための、Cursorに組み込みのスキル)を使う
+2. スキルを検証する。フロントマターに`name`と`description`があること、参照するファイルが存在すること、スキルをまたぐリンクが解決することを確かめる。
+3. 構造に関わるなら、テストケースを書く。主観に関わるなら省く。
+4. `Opening a PR`を実行する
 
-When in doubt, delete. Keep only prose that changes a decision. Tell it to do the thing and skip the reason. Explain only when the rule is confusing without one. Match tone to scope. Point at structural sources (types, READMEs, config) per the **encode-lessons-in-structure** principle skill. Delegate to other skills by path. Don't restate. A workflow you keep hitting but isn't captured → propose a new skill.
+迷ったら削る。判断を変える文章だけを残す。スキルには、やることを書き、理由は省く。理由がないとルールが分かりにくい場合だけ説明する。語調は、スキルの範囲に合わせる。`encode-lessons-in-structure`の原則のスキルに従って、構造の情報源(型、README、設定)を指し示す。ほかのスキルには、パスで任せる。言い直さない。何度も出くわすのに、まだスキルになっていないワークフロー→新しいスキルを提案する。
 
-**Reply:** summary of the skill, key design decisions, validation notes.
+返信: スキルの要約、設計の主な判断、検証のメモ。

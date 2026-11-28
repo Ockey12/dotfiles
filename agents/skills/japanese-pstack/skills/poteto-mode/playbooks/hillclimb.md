@@ -1,21 +1,21 @@
 ### Hillclimb
 
-**You own the metric and the experiment's integrity. Supervise and review. Delegate the attempts.** For sustained, iterative improvement of one measurable thing against a target. A one-off fix is Bug fix or Perf issue. This is the loop.
+指標と実験の健全さは自分が責任を持つ。監督し、レビューする。試行は委任する。目標に向けて、測れるもの1つを持続的に、繰り返し改善するためのプレイブックである。単発の修正は`Bug fix`か`Perf issue`で扱う。これはループである。
 
-Core discipline: one change, one measurement, keep or revert. Never stack untested changes, and never claim a win from code inspection (the **prove-it-works** principle skill).
+中核の規律: 1つの変更に1回の測定をし、残すか戻すかを決める。テストしていない変更を積み重ねない。コードを読んだだけで改善したと主張しない(`prove-it-works`の原則のスキル)。
 
-1. Ground the workload and architecture before choosing the metric. Trace the target, name the realistic workload dimensions that can move the result (data size, history, state, concurrency), and select a case that reproduces the user's complaint. If no case reproduces it, fix the repro instead of hillclimbing. Then fix one metric, the direction that counts as better, and a checkable stop predicate that pairs a target with a floor on attempts so a lucky early win can't end the run (the example "at least 50% better than baseline and at least 10 iterations" is this shape). Use the user's numbers when given, otherwise agree them.
-2. Build the measurement harness, prove its sensitivity, then freeze it (the **build-the-lever** principle skill). Run contrasting realistic workloads and confirm the target case reproduces the symptom while easier cases separate as expected. If the harness cannot distinguish them, revise the workload or metric. Vet the harness with the **benchmark-checklist** skill before you freeze it, and make it print its error count and a count of the work done. Once frozen, one repeatable command emits the metric, sampled enough to clear the noise (median of N, not a single run). Record the baseline metric and a green run of the regression gate (the tests that must keep passing) before any change.
-3. Open the decision log via the **show-me-your-work** skill. A `decision.tsv`, one row per attempt: id, hypothesis, change, before, after, delta, tests, verdict (kept or reverted), note. Read it before each attempt. Keep it out of the tree (gitignored).
-4. Ground each hypothesis in the architecture model from step 1, so it names a specific mechanism ("defer X off the boot path because it blocks first paint"), not "try memoizing something". For a perf metric, order hypotheses by the performance mantras in step 2 of the Perf issue playbook (`playbooks/perf-issue.md`). Borrow only their order, not that step's stop rule.
-5. Loop, one hypothesis per iteration:
-   - Hand the change to a subagent using your configured hillclimb model (default `claude-opus-5-5-xhigh-fast`) with a tight scope. Pick each subagent's reasoning level for the job, per the Subagents section. Supervise and review the diff rather than typing it (the **guard-the-context-window** principle skill). When several independent hypotheses are live, fan them to parallel subagents, each in its own worktree (the **separate-before-serializing-shared-state** principle skill).
-   - Measure before and after with the frozen harness, and run the regression gate.
-   - Accept only when the metric moves past noise and the gate stays green. Otherwise revert the change in full. A tweak that "might help" is not kept.
-   - One commit per accepted fix, staging only the files you changed (`git add <files>`, never `-A`). Log the row either way, kept or reverted.
-   Each iteration ends in a check before the next begins (the **sequence-verifiable-units** principle skill). If the run is unattended, borrow only the wake mechanism from the Autonomous run playbook (`playbooks/autonomous-run.md`), not its stop rule.
-6. Push past the first plateau. On a stall, several rejects in a row, pivot category, combine near-misses, re-read the source, or try something more radical before concluding the hill is climbed. Correctness and simplicity outrank the number. Revert a win that breaks behavior, and keep a simplification that holds the number (the **laziness-protocol** principle skill).
-7. Stop when the predicate is met, or when the remaining ideas are marginal and not worth their cost. Don't relax the predicate to meet it, and don't quit while cheap untried hypotheses remain. If you are stuck, surface it instead of spinning.
-8. Run **Opening a PR** with the accepted commits stacked in the order they landed.
+1. 指標を選ぶ前に、ワークロードとアーキテクチャを把握する。対象をたどり、結果を動かしうる現実的なワークロードの次元(データの大きさ、履歴、状態、並行性)を挙げ、ユーザーの不満を再現するケースを選ぶ。どのケースでも再現しないなら、山登りの代わりに再現の方法を直す。次に、指標を1つ、どちらの向きを改善とみなすか、そして確かめられる停止の述語を固定する。停止の述語は、目標と試行の回数の下限を組にして、早い段階の偶然の改善で実行が終わらないようにする(「ベースラインより少なくとも50%改善し、少なくとも10回繰り返す」という例がこの形である)。ユーザーが数値を示したらそれを使い、示さなければ合意して決める。
+2. 測定のハーネスを作り、その感度を証明してから固定する(`build-the-lever`の原則のスキル)。対照的な現実的なワークロードを走らせ、対象のケースが症状を再現し、より易しいケースが想定どおりに分かれることを確かめる。ハーネスがそれらを区別できないなら、ワークロードか指標を見直す。固定する前に`benchmark-checklist`スキルでハーネスを吟味し、エラーの数と、こなした作業の量を出力させる。固定した後は、繰り返し実行できる1つのコマンドが、ノイズを越えるだけのサンプル数で指標を出す(1回の実行ではなく、N回の中央値)。何かを変える前に、ベースラインの指標と、リグレッションのゲート(通り続けなければならないテスト)がグリーンになった実行を記録する。
+3. `show-me-your-work`スキルで判断ログを開く。`decision.tsv`に、試行ごとに1行を書く。列は`id`、`hypothesis`(仮説)、`change`(変更)、`before`(前)、`after`(後)、`delta`(差)、`tests`(テスト)、`verdict`(判定で、`kept`か`reverted`)、`note`(メモ)である。試行のたびに、その前にログを読む。ログはツリーの外に置く(gitignoreする)。
+4. 各仮説を手順1のアーキテクチャのモデルに基づかせ、「何かをメモ化してみる」ではなく、具体的な仕組み(「Xは最初の描画を妨げるので、起動の経路から外して遅らせる」)を挙げるようにする。性能の指標なら、`Perf issue`プレイブック(`playbooks/perf-issue.md`)の手順2にある性能のマントラの順に仮説を並べる。借りるのはその順番だけであり、その手順の停止のルールは借りない。
+5. 次のループを、1回の繰り返しごとに1つの仮説で回す
+   - 変更は、設定した`hillclimb`のモデル(既定は`claude-opus-5-5-xhigh-fast`)を使うサブエージェントに、範囲を狭く絞って渡す。「サブエージェント」の節に従って、各サブエージェントの推論レベルを仕事に合わせて選ぶ。diffは自分で打たずに、監督してレビューする(`guard-the-context-window`の原則のスキル)。独立した仮説が複数あるときは、それぞれ専用のworktreeを持つ並行のサブエージェントにファンアウトする(`separate-before-serializing-shared-state`の原則のスキル)。
+   - 固定したハーネスで前後を測り、リグレッションのゲートを走らせる
+   - 指標がノイズを越えて動き、ゲートがグリーンのままのときだけ受け入れる。そうでなければ、変更をすべて戻す。「効くかもしれない」調整は残さない。
+   - 受け入れた修正ごとに1コミットにし、変えたファイルだけをステージする(`git add <files>`を使い、`-A`は使わない)。残しても戻しても、行を記録する。
+   各繰り返しは、次を始める前に確認で終える(`sequence-verifiable-units`の原則のスキル)。人が見ていない実行なら、`Autonomous run`プレイブック(`playbooks/autonomous-run.md`)からは起こす仕組みだけを借り、停止のルールは借りない。
+6. 最初の停滞を越えて進める。行き詰まったとき、つまり何回か続けて却下になったときは、山を登り切ったと結論する前に、仮説の分類を切り替える、惜しかった案を組み合わせる、ソースを読み直す、もっと大胆なことを試す。正しさと単純さは、数値より優先する。振る舞いを壊す改善は戻し、数値を保つ単純化は残す(`laziness-protocol`の原則のスキル)。
+7. 述語を満たしたとき、または残りの案の効果がわずかでコストに見合わないときに止める。述語を満たすために述語を緩めない。安く試せる仮説が残っている間はやめない。行き詰まったら、空回りせずにそれを報告する。
+8. 受け入れたコミットを、取り込んだ順に積み重ねて、`Opening a PR`プレイブックを実行する
 
-**Reply:** the metric and target, baseline to final with the percent delta, iterations run (kept vs reverted), each accepted fix on one line, the `decision.tsv` path, and the best idea you would try next if pushed further.
+返信: 指標と目標、ベースラインから最終の値までとその変化率、実行した繰り返しの回数(残したものと戻したもの)、受け入れた修正を1件1行で、`decision.tsv`のパス、さらに続けるなら次に試す最善の案。

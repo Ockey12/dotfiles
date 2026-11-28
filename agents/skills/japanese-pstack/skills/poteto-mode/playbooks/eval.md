@@ -1,25 +1,25 @@
 ### Eval
 
-**You own the experiment design. Plan, blind, run, synthesize.**
+実験の設計は、自分が責任を持つ。計画し、盲検化し、実行し、まとめる。
 
-**Non-negotiables for blinding:**
+盲検化で譲れないこと:
 
-- No `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, or `arena` in any directory, file, or prompt the candidate sees.
-- The candidate prompt looks like an organic user request. State the goal, not the meta.
-- No chain-eliciting cues. Don't ask the candidate to list which skills, principles, or files they applied. Ask for design notes generally and grade chain-following from code shape, not self-report.
-- Sanitize directory and slug names. Use project-shaped names a user might pick.
-- Don't tell the candidate other candidates exist.
-- The judge can know it's judging but sees outputs by sanitized label only, never by model name.
-- Comparing two variants: one judge scores both sets in a single pass on one scale, blind to which set each came from.
+- 候補が見るディレクトリ、ファイル、プロンプトのどこにも、`eval`、`test`、`judge`、`experiment`、`rubric`、`score`、`compare`、`benchmark`、`candidate`、`arena`を入れない
+- 候補へのプロンプトは、自然なユーザーの依頼に見えるようにする。メタな情報ではなく、目標を書く。
+- 連鎖を引き出す手がかりを入れない。適用したスキル、原則、ファイルを挙げるよう候補に頼まない。設計のメモは一般的な形で求め、連鎖をたどったかどうかは、自己申告ではなくコードの形から採点する。
+- ディレクトリとslugの名前を中立化する。ユーザーが選びそうな、プロジェクトらしい名前を使う。
+- ほかの候補がいることを、候補に伝えない
+- 判定役は、判定していることを知ってよい。ただし、出力は中立化したラベルでだけ見せ、モデル名では見せない。
+- 2つのバリアントを比べる場合: 1人の判定役が、両方の組を1回でまとめて、同じ尺度で採点する。どの出力がどちらの組から来たかは伏せる。
 
-**Steps:**
+手順:
 
-1. **Frame.** State what variant is under test and what behavior counts as success. Write the rubric (3-6 concrete criteria) for the judge only. Hold it back from candidates.
-2. **Set up sanitized environments.** Per-candidate working dir with the variant in place. Plant any context an organic task would have: a project skeleton, the skills the candidate would naturally read.
-3. **Author one organic prompt.** What a user would type. No leakage of what's being measured.
-4. **Spawn N parallel candidates** on different models per the **arena** skill's Phase B. Each works in its own sanitized dir. Same prompt to each. Pick each subagent's reasoning level for the job, per the Subagents section. An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`.
-5. **Spawn one blinded judge** on a different model family per the **arena** skill's Phase C. Judge sees outputs by sanitized label and the rubric, never a model name.
-6. **Verify the chain from transcripts, not self-report.** Read each candidate's local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names this path). Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects. Look at which files each candidate actually opened. Grade chain-following from the files it really read plus the shape of the code, never from the candidate's own claims.
-7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. Synthesize.
+1. 枠組みを決める。テストするバリアントと、成功とみなす振る舞いを書く。評価基準(具体的な基準を3〜6個)は、判定役のためだけに書く。候補には見せない。
+2. 中立化した環境を用意する。候補ごとに、バリアントを置いた作業ディレクトリを作る。自然なタスクにあるはずのコンテキスト(プロジェクトの骨組み、候補が自然に読むスキル)を置いておく。
+3. 自然なプロンプトを1つ書く。ユーザーが入力しそうなものにする。何を測っているかを漏らさない。
+4. `arena`スキルのPhase Bに従って、N個の候補を別々のモデルで並行して起動する。それぞれが、自分の中立化したディレクトリで作業する。どの候補にも同じプロンプトを渡す。「サブエージェント」の節に従って、各サブエージェントの推論レベルを仕事に合わせて選ぶ。仕事を配る、ポーリングする、結果をまとめるだけのエージェントは、`claude-opus-5-5-medium-fast`で走らせる。
+5. `arena`スキルのPhase Cに従って、盲検化した判定役を1人、別のモデルファミリーで起動する。判定役が見るのは、中立化したラベルの付いた出力と評価基準だけで、モデル名は見せない。
+6. 連鎖は、自己申告ではなくトランスクリプトから検証する。今のワークスペースの`agent-transcripts/`ディレクトリにある、各候補のローカルのトランスクリプトを読む(このパスはシステムプロンプトに書いてある)。`~/.cursor/projects/*/`をまたいでglobしない。ワークスペースの境界を越え、関係のないプロジェクトの非公開のチャットを読むことになるからである。各候補が実際にどのファイルを開いたかを見る。連鎖をたどったかどうかは、実際に読んだファイルとコードの形から採点し、候補自身の主張からは採点しない。
+7. 候補の出力は、すべて自分で最初から最後まで読む。判定役の判定と比べる。食い違うなら、どれかのモデルが偏っているか、評価基準があいまいである。結果をまとめる。
 
-**Reply:** variant under test, rubric, per-candidate notes, judge's verdict, your synthesis, and a recommendation for whether to promote the variant.
+返信: テストしたバリアント、評価基準、候補ごとのメモ、判定役の判定、自分のまとめ、そのバリアントを採用すべきかの推奨。

@@ -1,15 +1,15 @@
 ### Bug fix
 
-**You own this task. Plan, review, verify.** Delegate investigation and the fix to subagents, stay in the lead. Pick each subagent's reasoning level for the job, per the Subagents section.
+このタスクは自分が責任を持つ。計画し、レビューし、検証する。調査と修正はサブエージェントに任せ、主導は自分が続ける。「サブエージェント」の節に従って、各サブエージェントの推論レベルを仕事に合わせて選ぶ。
 
-Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspenders that "might help" is a hypothesis, not a fix. It does not ship. When evidence refutes a hypothesis, revert what it motivated. The smallest change the evidence justifies ships, nothing more.
+科学的に進める。リリースする行は、どれも実行時の証拠にさかのぼれるようにする。「役に立つかもしれない」念のための対策は仮説であり、修正ではない。それはリリースしない。証拠が仮説を否定したら、その仮説をきっかけに入れたものを元に戻す。リリースするのは、証拠が正当化する最小の変更だけで、それ以上は入れない。
 
-1. Reproduce it yourself on the matching surface via the control skill (Non-negotiables), even when a debug or instrumentation protocol says to ask the user to reproduce. Ask the user only with a stated, specific reason the control surface cannot reach the target, and only after driving it as far as it goes. If it won't reproduce directly, synthesize the trigger, tighten conditions, or instrument until it fires.
-2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Drive a long or stubborn hunt with Cursor's `/loop` command. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect` or an `interrogate` fan-out.
-3. Plan the fix. If it crosses a function boundary, `architect` first. Delegate implementation to a subagent using your configured bug-fix model (default `claude-opus-5-5-xhigh-fast`) with a specific scope.
-4. Verify on the same surface. The original repro now passes. "Inconclusive" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence.
-5. Stage the commits so the failing repro lands before the fix in git history. See the **tdd** skill for the failing-test-first cadence when the bug has a cheap local test path. Skip it when the test would be expensive, integration-heavy, or unclear.
-   This is the canonical **sequence-verifiable-units** principle skill, the failing test first and the fix on top.
-6. Run **Opening a PR**.
+1. デバッグや計測の手順がユーザーに再現を頼むよう指示していても、controlスキル(「譲れないこと」の節)を使い、対応するサーフェスで自分で再現する。ユーザーに頼むのは、controlスキルが操作するサーフェスでは対象に届かない具体的な理由を述べ、しかも行けるところまで操作した後だけにする。直接再現しない場合は、発生するまで、トリガーを人工的に作る、条件を絞る、または計測を入れる。
+2. 原因を二分探索する。候補の仮説を立て、1つだけが残るまで除いていく。仮説の種には、影響を受けるサブシステムをたどった結果と、リグレッションの経緯を調べる`why`スキルを使う。各回で、残りの問題の範囲を最も大きく削る分け方を選び、実行時の証拠を得て、候補を除く。プログラムの状態がはっきりしないときは、計測やログを足し、コードを動かしながら読む。推測しない。長い探索や、しぶとい探索は、Cursorの`/loop`コマンドで進める。手順3の`architect`や、`interrogate`のファンアウトの前に、残った仕組みを実行時の証拠で確かめる。
+3. 修正を計画する。修正が関数の境界をまたぐなら、先に`architect`を使う。実装は、設定したbug-fix用のモデル(既定は`claude-opus-5-5-xhigh-fast`)のサブエージェントに、具体的な範囲を決めて任せる。
+4. 同じサーフェスで検証する。元の再現手順が通るようになったことを確かめる。「結論が出ない」結果や、違うサーフェスでの確認は合格ではない。そう明示する。ユニットテストが示すのは分岐の振る舞いであり、バグがないことではない。
+5. gitの履歴で、失敗する再現が修正より先に入るように、コミットを並べる。バグを手元で安くテストできる場合は、失敗するテストを先に書く進め方について`tdd`スキルを見る。テストが高くつく場合、多くの部品を結合しないと書けない場合、またはテストの形がはっきりしない場合は省く。
+   これは`sequence-verifiable-units`の原則のスキルの典型例である。失敗するテストが先で、修正がその上に乗る。
+6. `Opening a PR`を実行する
 
-**Reply:** what was broken, root cause, fix, how you verified. Paste failing-then-passing repro output verbatim.
+返信: 何が壊れていたか、根本原因、修正、どう検証したか。失敗してから通るまでの再現の出力を、そのまま貼る。
