@@ -5,10 +5,10 @@ use warnings;
 binmode(STDOUT, ":encoding(UTF-8)");
 binmode(STDERR, ":encoding(UTF-8)");
 
-# japanese-writing-rules 表記チェッカー
+# principle-japanese-writing 表記チェッカー
 #
 # Markdownファイルの地の文(コードブロック・インラインコードを除外)を対象に、
-# japanese-writing-rules への違反を検出する。
+# principle-japanese-writing への違反を検出する。
 #
 # 使い方:
 #   perl check-writing-rules.pl <file.md> [file2.md ...]
