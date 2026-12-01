@@ -38,7 +38,7 @@ allowed-tools: Bash(grep *), Bash(ls *), Bash(cat *), Bash(find *)
 - **句読点は「、」と「。」を使う**
 - **アルファベットの固有名詞はそのまま残す。** 無理にカタカナにしない
 - **サブエージェントで分担して効率よく翻訳する**
-- **`japanese-writing-rules`スキルの表記ルールに従う**
+- **`principle-japanese-writing`スキルの表記ルールに従う**
 
 ## 翻訳漏れの検証
 
