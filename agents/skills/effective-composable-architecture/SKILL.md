@@ -88,7 +88,7 @@ Feature合成用のActionは、上記5境界の後に列挙する。
 
 次のいずれかに該当する場合、[Child FeatureへActionを送りたい場合の選択肢と判断基準](references/parent-child-communication.md)を読む。
 
-- Parent FeatureがChild FeatureのStateを更新する、または同じState更新を両Featureで共有する。
+- Parent FeatureがChild FeatureのStateを更新する、または同じState更新ロジックを複数Featureで共有する。
 - Parent FeatureからChild Feature所有の処理を起動したい、またはChild FeatureのActionを構築したい。
 - State、Effect、Dependency、Cancellation IDの所有者を判断する。
 - TCA 1の`trigger`、Presentationと通常の`Scope`におけるキャンセル、Action送信の性能を扱う。
