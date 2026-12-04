@@ -11,6 +11,7 @@ principle-japanese-writingスキルに従う。
 
 ## Action
 
+常態文にする。
 最初に結論を言う。
 
 全体において、できるだけ文章ではなく図で説明する。
