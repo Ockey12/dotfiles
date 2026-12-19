@@ -20,6 +20,8 @@ https://github.com/pointfreeco/swift-snapshot-testing.git
 https://github.com/pointfreeco/swift-structured-queries.git
 https://github.com/pointfreeco/isowords.git
 https://github.com/swiftlang/swift-syntax.git
+https://github.com/swiftlang/swift-markdown
+https://github.com/swiftlang/swift-cmark
 https://github.com/nicklockwood/SwiftFormat.git
 https://github.com/pointfreeco/swift-issue-reporting.git
 https://github.com/kateinoigakukun/swift-indexstore.git
@@ -32,3 +34,4 @@ https://github.com/cursor/plugins.git
 https://github.com/mattpocock/skills.git
 https://github.com/gumyr/build123d.git
 https://github.com/pzfreo/build123d-mcp.git
+https://github.com/mermaid-js/mermaid
